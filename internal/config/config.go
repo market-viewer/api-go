@@ -1,13 +1,15 @@
 package config
 
 import (
+	"net"
+	"net/url"
 	"time"
 
 	"github.com/kelseyhightower/envconfig"
 )
 
 type Config struct {
-	Port              string `envconfig:"PORT" default:"8080"`
+	Address           string `envconfig:"ADDRESS" default:":8080"`
 	DeployEnvironment string `envconfig:"DEPLOY_ENVIRONMENT" default:"local"`
 	FrontendURL       string `envconfig:"FRONTEND_URL" default:"http://localhost:3000"`
 	ShowErrorTrace    bool   `envconfig:"SHOW_ERROR_TRACE" default:"false"`
@@ -25,7 +27,17 @@ type DBConfig struct {
 	Name     string `envconfig:"POSTGRES_DB" required:"true"`
 	User     string `envconfig:"POSTGRES_USER" required:"true"`
 	Password string `envconfig:"POSTGRES_PASSWORD" required:"true"`
-	SSLMode  string `envconfig:"POSTGRES_SSLMODE" default:"disable"`
+}
+
+func (dc DBConfig) ConnString() string {
+	u := url.URL{
+		Scheme: "postgres",
+		User:   url.UserPassword(dc.User, dc.Password),
+		Host:   net.JoinHostPort(dc.Host, dc.Port),
+		Path:   dc.Name,
+	}
+
+	return u.String()
 }
 
 type JWTConfig struct {
