@@ -16,6 +16,9 @@ func New(cfg config.Config, authH *auth.Handler, logger *slog.Logger) *echo.Echo
 		Logger:           logger,
 	})
 
+	// add validator
+	e.Validator = newRequestValidator()
+
 	e.Pre(
 		middleware.RequestLogger(),
 	)

@@ -1,8 +1,6 @@
 package auth
 
 import (
-	"context"
-
 	"github.com/labstack/echo/v5"
 	"github.com/market-viewer/api-go/internal/apperr"
 	"github.com/market-viewer/api-go/internal/db"
@@ -17,9 +15,9 @@ func NewHandler(s *Service) *Handler { return &Handler{s} }
 
 // fields needs to be exported because c.Bind wouldnt see them otherwise
 type registerRequest struct {
-	Username       string `json:"username;reqiered"`
-	Password       string `json:"password"`
-	PasswordRepeat string `json:"passwordRepeat"`
+	Username       string `json:"username" validate:"required,min=3,max=50"`
+	Password       string `json:"password" validate:"required,min=5,max=256"`
+	PasswordRepeat string `json:"passwordRepeat" validate:"required,eqfield=Password"`
 }
 
 func (h *Handler) Routes(g *echo.Group) {
@@ -30,19 +28,25 @@ func (h *Handler) Routes(g *echo.Group) {
 func (h *Handler) register(c *echo.Context) error {
 	var req registerRequest
 	if err := c.Bind(&req); err != nil {
-		return apperr.BadRequest("Invalid request body")
+		return err
+	}
+
+	if err := c.Validate(&req); err != nil {
+		return apperr.BadRequest("")
 	}
 
 	if req.Password != req.PasswordRepeat {
 		return apperr.BadRequest("Passwords do not match")
 	}
 
-	if exists, _ := h.s.q.ExistsUserByUsername(context.Background(), req.Username); exists {
+	ctx := c.Request().Context()
+
+	if exists, _ := h.s.q.ExistsUserByUsername(ctx, req.Username); exists {
 		return apperr.BadRequest("User with the same username already exists")
 	}
 
 	createParams := db.CreateUserParams{Username: req.Username, Password: req.Password}
-	u, err := h.s.q.CreateUser(context.Background(), createParams)
+	u, err := h.s.q.CreateUser(ctx, createParams)
 
 	if err != nil {
 		return err
