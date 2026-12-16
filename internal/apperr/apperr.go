@@ -1,6 +1,9 @@
 package apperr
 
-import "net/http"
+import (
+	"encoding/json"
+	"net/http"
+)
 
 type Error struct {
 	Status  int //http status
@@ -19,6 +22,10 @@ func (e *Error) Error() string {
 func (e *Error) Unwrap() error { return e.Err }
 
 func (e *Error) StatusCode() int { return e.Status }
+
+func (e *Error) MarshalJSON() ([]byte, error) {
+	return json.Marshal(map[string]string{"message": e.Message})
+}
 
 func (e *Error) WithCause(err error) *Error {
 	cp := *e

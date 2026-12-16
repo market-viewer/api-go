@@ -30,8 +30,6 @@ SELECT id, user_id, hashed_code, is_used FROM recovery_codes
 WHERE user_id = $1 AND is_used = false
 `
 
-// Only the unused ones: the service compares the entered code against
-// each hash (bcrypt), like Spring's validateAndUseCode.
 func (q *Queries) GetUnusedRecoveryCodesByUser(ctx context.Context, userID int64) ([]RecoveryCode, error) {
 	rows, err := q.db.Query(ctx, getUnusedRecoveryCodesByUser, userID)
 	if err != nil {
@@ -63,8 +61,6 @@ SET is_used = true
 WHERE id = $1 AND is_used = false
 `
 
-// Returns the number of updated rows: 0 -> someone used this code in the
-// meantime (two parallel recover requests), treat it as invalid.
 func (q *Queries) MarkRecoveryCodeUsed(ctx context.Context, id int64) (int64, error) {
 	result, err := q.db.Exec(ctx, markRecoveryCodeUsed, id)
 	if err != nil {

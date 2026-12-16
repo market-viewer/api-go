@@ -10,9 +10,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v5"
-	"github.com/market-viewer/api-go/internal/apperr"
+	"github.com/market-viewer/api-go/internal/auth"
 	"github.com/market-viewer/api-go/internal/config"
-	"github.com/market-viewer/api-go/internal/server"
+	"github.com/market-viewer/api-go/internal/db"
+	"github.com/market-viewer/api-go/internal/rest"
 )
 
 func main() {
@@ -43,15 +44,14 @@ func main() {
 	}
 	slog.Info("Connected to database")
 
-	e := echo.New()
+	//queries and concrete handlers
+	q := db.New(pool)
 
-	// add error handler
-	e.HTTPErrorHandler = server.NewErrorHandler(cfg.ShowErrorTrace)
+	authS := auth.NewService(q, pool)
+	authH := auth.NewHandler(authS)
 
-	e.GET("/ping", func(c *echo.Context) error {
-		return apperr.BadRequest("what are you trying bro") // returns 400
-		// return fmt.Errorf("some internal error") // returns 500
-	})
+	// create the server
+	e := rest.New(cfg, authH, logger)
 
 	//server with in-flight requests to finish on shutdown
 	server := echo.StartConfig{
