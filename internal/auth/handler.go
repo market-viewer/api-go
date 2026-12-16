@@ -2,8 +2,6 @@ package auth
 
 import (
 	"github.com/labstack/echo/v5"
-	"github.com/market-viewer/api-go/internal/apperr"
-	"github.com/market-viewer/api-go/internal/db"
 )
 
 // handler constructor
@@ -20,6 +18,11 @@ type registerRequest struct {
 	PasswordRepeat string `json:"passwordRepeat" validate:"required,eqfield=Password"`
 }
 
+type registerResponse struct {
+	Message       string   `json:"message"`
+	RecoveryCodes []string `json:"recoveryCodes"`
+}
+
 func (h *Handler) Routes(g *echo.Group) {
 	g.POST("/register", h.register)
 	g.POST("/login", h.login)
@@ -32,27 +35,18 @@ func (h *Handler) register(c *echo.Context) error {
 	}
 
 	if err := c.Validate(&req); err != nil {
-		return apperr.BadRequest("")
-	}
-
-	if req.Password != req.PasswordRepeat {
-		return apperr.BadRequest("Passwords do not match")
+		return err
 	}
 
 	ctx := c.Request().Context()
 
-	if exists, _ := h.s.q.ExistsUserByUsername(ctx, req.Username); exists {
-		return apperr.BadRequest("User with the same username already exists")
-	}
-
-	createParams := db.CreateUserParams{Username: req.Username, Password: req.Password}
-	u, err := h.s.q.CreateUser(ctx, createParams)
+	recoveryCodes, err := h.s.register(ctx, req.Username, req.Password)
 
 	if err != nil {
 		return err
 	}
 
-	return c.JSON(200, u)
+	return c.JSON(200, registerResponse{Message: "user registered", RecoveryCodes: recoveryCodes})
 }
 
 func (h *Handler) login(c *echo.Context) error {
