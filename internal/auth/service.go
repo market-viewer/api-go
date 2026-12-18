@@ -112,30 +112,40 @@ func (s *Service) login(ctx context.Context, username string, password string) (
 }
 
 func (s *Service) refresh(ctx context.Context, refreshInput string) (access string, refresh string, err error) {
-	invalidErr := apperr.Unauthorized("Invalid token")
-	c, err := s.jwt.parse(refreshInput, refreshToken)
-
+	userID, tokenVersion, err := s.checkToken(ctx, refreshInput, refreshToken)
 	if err != nil {
-		return "", "", invalidErr
-	}
-
-	userID, err := strconv.ParseInt(c.Subject, 10, 64)
-	if err != nil {
-		return "", "", invalidErr
-	}
-
-	tokenVersion, err := s.q.GetUserTokenVersion(ctx, userID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return "", "", invalidErr
-	}
-	if err != nil {
-		return "", "", fmt.Errorf("get token version: %w", err)
-	}
-	if tokenVersion != c.TokenVersion { // check if the token version match
-		return "", "", invalidErr
+		return "", "", err
 	}
 
 	return s.jwt.createPair(userID, tokenVersion)
+}
+
+// checkToken verifies a token of the wanted type and that it wasn't revoked
+func (s *Service) checkToken(ctx context.Context, tokenStr string, typ tokenType) (userID int64, tokenVersion int32, err error) {
+	invalidErr := apperr.Unauthorized("Invalid token")
+
+	c, err := s.jwt.parse(tokenStr, typ)
+	if err != nil {
+		return 0, 0, invalidErr
+	}
+
+	userID, err = strconv.ParseInt(c.Subject, 10, 64)
+	if err != nil {
+		return 0, 0, invalidErr
+	}
+
+	tokenVersion, err = s.q.GetUserTokenVersion(ctx, userID)
+	if errors.Is(err, pgx.ErrNoRows) { // user was deleted
+		return 0, 0, invalidErr
+	}
+	if err != nil {
+		return 0, 0, fmt.Errorf("get token version: %w", err)
+	}
+	if tokenVersion != c.TokenVersion {
+		return 0, 0, invalidErr
+	}
+
+	return userID, tokenVersion, nil
 }
 
 func (s *Service) recover(ctx context.Context, username, code, newPassword string) error {

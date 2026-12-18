@@ -4,12 +4,18 @@ import (
 	"log/slog"
 
 	"github.com/labstack/echo/v5"
+	echomiddleware "github.com/labstack/echo/v5/middleware"
 	"github.com/market-viewer/api-go/internal/auth"
 	"github.com/market-viewer/api-go/internal/config"
 	"github.com/market-viewer/api-go/internal/rest/middleware"
 )
 
-func New(cfg config.Config, authH *auth.Handler, logger *slog.Logger) *echo.Echo {
+type Deps struct {
+	AuthMW echo.MiddlewareFunc
+	AuthH  *auth.Handler
+}
+
+func New(cfg config.Config, logger *slog.Logger, d Deps) *echo.Echo {
 	e := echo.NewWithConfig(echo.Config{
 		// converts custom errors from apperr (any HTTPStatusCoders) to a json with message, for other errors returns just internal server error
 		HTTPErrorHandler: echo.DefaultHTTPErrorHandler(cfg.ShowErrorTrace),
@@ -22,9 +28,12 @@ func New(cfg config.Config, authH *auth.Handler, logger *slog.Logger) *echo.Echo
 	e.Pre(
 		middleware.RequestLogger(),
 	)
+	e.Use(
+		echomiddleware.Recover(),
+	)
 
 	// add route handlers
-	registerRoutes(e, authH)
+	registerRoutes(e, d)
 
 	return e
 }

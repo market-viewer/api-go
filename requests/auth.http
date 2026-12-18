@@ -20,7 +20,7 @@ Content-Type: application/json
     "password": "987654321"
 }
 
-### refresh token
+### refresh token`
 POST {{base}}/auth/refresh
 Content-Type: application/json
 
@@ -38,3 +38,7 @@ Content-Type: application/json
     "newPassword": "987654321",
     "newPasswordRepeat": "987654321"
 }
+
+### authenticated ping 
+GET {{base}}/ping
+Authorization: Bearer {{login.response.body.token}}

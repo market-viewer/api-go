@@ -48,10 +48,12 @@ func main() {
 	q := db.New(pool)
 
 	authS := auth.NewService(q, pool, cfg.JWT)
-	authH := auth.NewHandler(authS)
 
-	// create the server
-	e := rest.New(cfg, authH, logger)
+	// create the server with all the dependencies
+	e := rest.New(cfg, logger, rest.Deps{
+		AuthMW: authS.Middleware(),
+		AuthH:  auth.NewHandler(authS),
+	})
 
 	//server with in-flight requests to finish on shutdown
 	server := echo.StartConfig{
