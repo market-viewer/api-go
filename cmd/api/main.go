@@ -47,7 +47,7 @@ func main() {
 	//queries and concrete handlers
 	q := db.New(pool)
 
-	authS := auth.NewService(q, pool)
+	authS := auth.NewService(q, pool, cfg.JWT)
 	authH := auth.NewHandler(authS)
 
 	// create the server

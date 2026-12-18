@@ -1,0 +1,29 @@
+@base = http://localhost:8080
+
+### register
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "test",
+    "password": "123456",
+    "passwordRepeat": "123456"
+}
+
+### login
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "sdfsdf",
+    "password": "1234567"
+}
+
+### refresh token
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0diI6MCwidHlwIjoicmVmcmVzaCIsInN1YiI6IjEiLCJleHAiOjE3OTgwMjQ3NDIsImlhdCI6MTc5NzU5Mjc0Mn0.4ZEBf3iyz1Z7CK3lrk2w6q00TZZLIRTd1XOEuR1zVKg"
+}
