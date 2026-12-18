@@ -5,9 +5,9 @@ POST {{base}}/auth/register
 Content-Type: application/json
 
 {
-    "username": "test",
-    "password": "123456",
-    "passwordRepeat": "123456"
+    "username": "ttt",
+    "password": "123456789",
+    "passwordRepeat": "123456789"
 }
 
 ### login
@@ -16,8 +16,8 @@ POST {{base}}/auth/login
 Content-Type: application/json
 
 {
-    "username": "sdfsdf",
-    "password": "1234567"
+    "username": "ttt",
+    "password": "987654321"
 }
 
 ### refresh token
@@ -25,5 +25,16 @@ POST {{base}}/auth/refresh
 Content-Type: application/json
 
 {
-    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0diI6MCwidHlwIjoicmVmcmVzaCIsInN1YiI6IjEiLCJleHAiOjE3OTgwMjQ3NDIsImlhdCI6MTc5NzU5Mjc0Mn0.4ZEBf3iyz1Z7CK3lrk2w6q00TZZLIRTd1XOEuR1zVKg"
+    "refreshToken": "osdf"
+}
+
+### recover account
+POST {{base}}/auth/recover
+Content-Type: application/json
+
+{
+    "username": "ttt",
+    "recoverCode": "SSDK-YOPH",
+    "newPassword": "987654321",
+    "newPasswordRepeat": "987654321"
 }

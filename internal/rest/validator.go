@@ -2,6 +2,7 @@ package rest
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"strings"
 
@@ -11,6 +12,13 @@ import (
 
 type requestValidator struct{ v *validator.Validate }
 
+const (
+	usernameMin = 3
+	usernameMax = 50
+	passwordMin = 8
+	passwordMax = 72
+)
+
 func newRequestValidator() *requestValidator {
 	v := validator.New()
 
@@ -18,6 +26,10 @@ func newRequestValidator() *requestValidator {
 	v.RegisterTagNameFunc(func(f reflect.StructField) string {
 		return strings.Split(f.Tag.Get("json"), ",")[0]
 	})
+
+	//set the global limits to the vlaidtor
+	v.RegisterAlias("username", fmt.Sprintf("required,min=%d,max=%d", usernameMin, usernameMax))
+	v.RegisterAlias("password", fmt.Sprintf("required,min=%d,max=%d", passwordMin, passwordMax))
 
 	return &requestValidator{v: v}
 }
@@ -43,7 +55,7 @@ func (r *requestValidator) Validate(i any) error {
 
 // convert the validaton field error to human readable output
 func fieldMessage(fe validator.FieldError) string {
-	switch fe.Tag() {
+	switch fe.ActualTag() {
 	case "requiered":
 		return fe.Field() + " is requiered"
 	case "min":

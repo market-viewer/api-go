@@ -8,8 +8,8 @@ import (
 func registerRoutes(e *echo.Echo, authH *auth.Handler) {
 	authH.Routes(e.Group("/auth"))
 
+	// ping check
 	e.GET("/ping", func(e *echo.Context) error {
-		// return fmt.Errorf("something went horribly wrong")
 		return e.JSON(200, "pong")
 	})
 }

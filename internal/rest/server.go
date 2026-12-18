@@ -16,7 +16,7 @@ func New(cfg config.Config, authH *auth.Handler, logger *slog.Logger) *echo.Echo
 		Logger:           logger,
 	})
 
-	// add validator
+	// add request body validator (used in json refelct string)
 	e.Validator = newRequestValidator()
 
 	e.Pre(

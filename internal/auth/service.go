@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -111,29 +112,95 @@ func (s *Service) login(ctx context.Context, username string, password string) (
 }
 
 func (s *Service) refresh(ctx context.Context, refreshInput string) (access string, refresh string, err error) {
+	invalidErr := apperr.Unauthorized("Invalid token")
 	c, err := s.jwt.parse(refreshInput, refreshToken)
 
 	if err != nil {
-		return "", "", apperr.Unauthorized("Invalid token")
+		return "", "", invalidErr
 	}
 
 	userID, err := strconv.ParseInt(c.Subject, 10, 64)
 	if err != nil {
-		return "", "", apperr.Unauthorized("Invalid token")
+		return "", "", invalidErr
 	}
 
 	tokenVersion, err := s.q.GetUserTokenVersion(ctx, userID)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", "", apperr.Unauthorized("Invalid token")
+		return "", "", invalidErr
 	}
 	if err != nil {
 		return "", "", fmt.Errorf("get token version: %w", err)
 	}
 	if tokenVersion != c.TokenVersion { // check if the token version match
-		return "", "", apperr.Unauthorized("Invalid token")
+		return "", "", invalidErr
 	}
 
 	return s.jwt.createPair(userID, tokenVersion)
+}
+
+func (s *Service) recover(ctx context.Context, username, code, newPassword string) error {
+	invalidErr := apperr.Unauthorized("Invalid username or recovery code")
+
+	code = strings.ToUpper(strings.TrimSpace(code))
+
+	// pre-calculate the password hash
+	hash, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("hash password: %w", err)
+	}
+
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		qtx := s.q.WithTx(tx)
+
+		u, err := qtx.GetUserByUsername(ctx, username)
+		if errors.Is(err, pgx.ErrNoRows) {
+			// same as in the login, so there is no difference between wrong code and non-existing user
+			_ = bcrypt.CompareHashAndPassword(dummyHash, []byte(code))
+			return invalidErr
+		}
+		if err != nil {
+			return fmt.Errorf("get user: %w", err)
+		}
+
+		codes, err := qtx.GetUnusedRecoveryCodesByUser(ctx, u.ID)
+		if err != nil {
+			return fmt.Errorf("get recovery codes: %w", err)
+		}
+
+		// find the stored code that matches
+		var matchedID int64
+		found := false
+		for _, rc := range codes {
+			if bcrypt.CompareHashAndPassword([]byte(rc.HashedCode), []byte(code)) == nil {
+				matchedID = rc.ID
+				found = true
+				break
+			}
+		}
+		if !found {
+			return invalidErr
+		}
+
+		// 0 rows = the code was used by another request in the meantime
+		rows, err := qtx.MarkRecoveryCodeUsed(ctx, matchedID)
+		if err != nil {
+			return fmt.Errorf("mark recovery code used: %w", err)
+		}
+		if rows == 0 {
+			return invalidErr
+		}
+
+		if err := qtx.UpdatePassword(ctx, db.UpdatePasswordParams{ID: u.ID, Password: string(hash)}); err != nil {
+			return fmt.Errorf("update password: %w", err)
+		}
+
+		// invalidate all existing tokens
+		if _, err := qtx.IncrementTokenVersion(ctx, u.ID); err != nil {
+			return fmt.Errorf("increment token version: %w", err)
+		}
+
+		return nil
+	})
 }
 
 // recovery code generation

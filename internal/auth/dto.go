@@ -4,8 +4,8 @@ package auth
 
 // REGISTER
 type registerRequest struct {
-	Username       string `json:"username" validate:"required,min=3,max=50"`
-	Password       string `json:"password" validate:"required,min=5,max=256"`
+	Username       string `json:"username" validate:"username"`
+	Password       string `json:"password" validate:"password"`
 	PasswordRepeat string `json:"passwordRepeat" validate:"required,eqfield=Password"`
 }
 
@@ -28,4 +28,17 @@ type tokensReponse struct {
 // REFRESH
 type refreshRequest struct {
 	RefreshToken string `json:"refreshToken" validate:"required"`
+}
+
+// RECOVER
+type recoverRequest struct {
+	Username          string `json:"username" validate:"required"`
+	RecoverCode       string `json:"recoverCode" validate:"required"`
+	NewPassword       string `json:"newPassword" validate:"password"`
+	NewPasswordRepeat string `json:"newPasswordRepeat" validate:"required,eqfield=NewPassword"`
+}
+
+// generic message response
+type messageResponse struct {
+	Message string `json:"message"`
 }

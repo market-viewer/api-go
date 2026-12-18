@@ -15,6 +15,7 @@ func (h *Handler) Routes(g *echo.Group) {
 	g.POST("/register", h.register)
 	g.POST("/login", h.login)
 	g.POST("/refresh", h.refresh)
+	g.POST("/recover", h.recover)
 }
 
 func (h *Handler) register(c *echo.Context) error {
@@ -80,4 +81,24 @@ func (h *Handler) refresh(c *echo.Context) error {
 	}
 
 	return c.JSON(200, tokensReponse{token, refreshToken})
+}
+
+func (h *Handler) recover(c *echo.Context) error {
+	var req recoverRequest
+
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+
+	if err := c.Validate(&req); err != nil {
+		return err
+	}
+
+	ctx := c.Request().Context()
+
+	if err := h.s.recover(ctx, req.Username, req.RecoverCode, req.NewPassword); err != nil {
+		return err
+	}
+
+	return c.JSON(200, messageResponse{Message: "Password updated successfully"})
 }
