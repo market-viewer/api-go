@@ -6,6 +6,7 @@ import (
 
 func registerRoutes(e *echo.Echo, d Deps) {
 	d.AuthH.Routes(e.Group("/auth"))
+	d.DeviceH.Routes(e.Group("/device", d.AuthMW))
 
 	// ping check
 	e.GET("/ping", func(e *echo.Context) error {

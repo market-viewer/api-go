@@ -7,12 +7,16 @@ import (
 	echomiddleware "github.com/labstack/echo/v5/middleware"
 	"github.com/market-viewer/api-go/internal/auth"
 	"github.com/market-viewer/api-go/internal/config"
+	"github.com/market-viewer/api-go/internal/device"
 	"github.com/market-viewer/api-go/internal/rest/middleware"
 )
 
 type Deps struct {
+	//auth
 	AuthMW echo.MiddlewareFunc
 	AuthH  *auth.Handler
+	// device
+	DeviceH *device.Handler
 }
 
 func New(cfg config.Config, logger *slog.Logger, d Deps) *echo.Echo {

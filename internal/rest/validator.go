@@ -17,6 +17,9 @@ const (
 	usernameMax = 50
 	passwordMin = 8
 	passwordMax = 72
+
+	deviceNameMin = 3
+	deviceNameMax = 60
 )
 
 func newRequestValidator() *requestValidator {
@@ -30,6 +33,7 @@ func newRequestValidator() *requestValidator {
 	//set the global limits to the vlaidtor
 	v.RegisterAlias("username", fmt.Sprintf("required,min=%d,max=%d", usernameMin, usernameMax))
 	v.RegisterAlias("password", fmt.Sprintf("required,min=%d,max=%d", passwordMin, passwordMax))
+	v.RegisterAlias("devicename", fmt.Sprintf("required,min=%d,max=%d", deviceNameMin, deviceNameMax))
 
 	return &requestValidator{v: v}
 }

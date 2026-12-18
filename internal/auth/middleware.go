@@ -29,3 +29,8 @@ func (s *Service) Middleware() echo.MiddlewareFunc {
 		}
 	}
 }
+
+func UserID(c *echo.Context) int64 {
+	id, _ := echo.ContextGet[int64](c, userIDkey)
+	return id
+}

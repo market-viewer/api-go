@@ -1,0 +1,6 @@
+@base = http://localhost:8080
+
+
+### create device
+POST {{base}}/device
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0diI6MSwidHlwIjoiYWNjZXNzIiwic3ViIjoiNCIsImV4cCI6MTc5NzYwNzI1MiwiaWF0IjoxNzk3NjA2NjUyfQ.S4u0BalKcBjnXnHpqynjaCWf5m6P4XxYuhj0BOZv55s
