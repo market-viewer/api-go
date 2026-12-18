@@ -58,7 +58,6 @@ func (h *Handler) create(c *echo.Context) error {
 		return err
 	}
 
-	// trim before validating, so "  ab  " fails the min length
 	req.Name = strings.TrimSpace(req.Name)
 	if err := c.Validate(&req); err != nil {
 		return err

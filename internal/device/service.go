@@ -18,8 +18,6 @@ type Service struct {
 
 func NewService(q *db.Queries) *Service { return &Service{q} }
 
-// every query also filters by user_id, so a user can never see or change someone else's device
-// (another user's device id gives the same 404 as a non-existing one)
 var errNotFound = apperr.NotFound("Device not found")
 
 func (s *Service) list(ctx context.Context, userID int64) ([]db.GetDevicesWithScreenCountByUserRow, error) {
@@ -69,7 +67,7 @@ func (s *Service) rename(ctx context.Context, id, userID int64, name string) (db
 }
 
 func (s *Service) delete(ctx context.Context, id, userID int64) error {
-	// screens are removed by ON DELETE CASCADE
+	// also deletes all screens (ON DELETE CASCADE)
 	rows, err := s.q.DeleteDevice(ctx, db.DeleteDeviceParams{ID: id, UserID: userID})
 	if err != nil {
 		return fmt.Errorf("delete device: %w", err)

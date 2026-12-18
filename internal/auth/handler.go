@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"strings"
+
 	"github.com/labstack/echo/v5"
 )
 
@@ -24,6 +26,8 @@ func (h *Handler) register(c *echo.Context) error {
 		return err
 	}
 
+	req.Username = strings.TrimSpace(req.Username)
+
 	if err := c.Validate(&req); err != nil {
 		return err
 	}
@@ -45,6 +49,8 @@ func (h *Handler) login(c *echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return err
 	}
+
+	req.Username = strings.TrimSpace(req.Username)
 
 	if err := c.Validate(&req); err != nil {
 		return err
@@ -89,6 +95,8 @@ func (h *Handler) recover(c *echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return err
 	}
+
+	req.Username = strings.TrimSpace(req.Username)
 
 	if err := c.Validate(&req); err != nil {
 		return err
