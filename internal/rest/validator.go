@@ -69,14 +69,25 @@ func fieldMessage(fe validator.FieldError) string {
 	case "requiered":
 		return fe.Field() + " is requiered"
 	case "min":
-		return fe.Field() + " must be at least " + fe.Param() + " characters"
+		return fe.Field() + " must be at least " + fe.Param() + unit(fe)
 	case "max":
-		return fe.Field() + " must be at most " + fe.Param() + " characters"
+		return fe.Field() + " must be at most " + fe.Param() + unit(fe)
 	case "eqfield":
 		return fe.Field() + " must match " + fe.Param()
 	case "oneof":
 		return fe.Field() + " must be one of " + fe.Param()
 	default:
 		return fe.Field() + " is invalid"
+	}
+}
+
+func unit(fe validator.FieldError) string {
+	switch fe.Kind() {
+	case reflect.String:
+		return " character(s)"
+	case reflect.Slice:
+		return " elements(s)"
+	default:
+		return ""
 	}
 }

@@ -166,14 +166,22 @@ func (q *Queries) CreateTimerScreen(ctx context.Context, screenID int64) (TimerS
 	return i, err
 }
 
-const deleteScreen = `-- name: DeleteScreen :exec
+const deleteScreen = `-- name: DeleteScreen :one
 DELETE FROM screens
 WHERE id = $1
+RETURNING id, device_id, type, position
 `
 
-func (q *Queries) DeleteScreen(ctx context.Context, id int64) error {
-	_, err := q.db.Exec(ctx, deleteScreen, id)
-	return err
+func (q *Queries) DeleteScreen(ctx context.Context, id int64) (Screen, error) {
+	row := q.db.QueryRow(ctx, deleteScreen, id)
+	var i Screen
+	err := row.Scan(
+		&i.ID,
+		&i.DeviceID,
+		&i.Type,
+		&i.Position,
+	)
+	return i, err
 }
 
 const deleteScreensByIds = `-- name: DeleteScreensByIds :execrows

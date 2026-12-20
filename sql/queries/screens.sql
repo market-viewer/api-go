@@ -21,9 +21,10 @@ INSERT INTO screens (
 ) VALUES ($1, $2, $3)
 RETURNING *;
 
--- name: DeleteScreen :exec
+-- name: DeleteScreen :one
 DELETE FROM screens
-WHERE id = $1;
+WHERE id = $1
+RETURNING *;
 
 -- name: ReindexScreensAfterDelete :exec
 UPDATE screens

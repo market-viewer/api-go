@@ -24,6 +24,7 @@ const maxScreensPerDevice = 10
 // errors
 var errScreenCountExceeded = apperr.BadRequest("Maximum screen count")
 var errDeviceNotFound = apperr.NotFound("Device not found")
+var errScreenNotFound = apperr.NotFound("Screen not found")
 
 func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID int64) (db.Screen, error) {
 	var screen db.Screen
@@ -82,12 +83,8 @@ func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID in
 
 func (s *Service) list(ctx context.Context, dID int64, uID int64) ([]any, error) {
 	// check that the device belongs to the user
-	_, err := s.q.GetDeviceByIdAndUser(ctx, db.GetDeviceByIdAndUserParams{ID: dID, UserID: uID})
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, errDeviceNotFound
-	}
-	if err != nil {
-		return nil, fmt.Errorf("get device: %w", err)
+	if err := s.deviceBelongsToUser(ctx, dID, uID); err != nil {
+		return nil, err
 	}
 
 	// base screens, already ordered by position
@@ -111,4 +108,48 @@ func (s *Service) list(ctx context.Context, dID int64, uID int64) ([]any, error)
 	}
 
 	return out, nil
+}
+
+func (s *Service) delete(ctx context.Context, dID, uID int64, ids []int64) error {
+	// check that the device belongs to the user
+	if err := s.deviceBelongsToUser(ctx, dID, uID); err != nil {
+		return err
+	}
+
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		qtx := s.q.WithTx(tx)
+
+		// delete all screens by ids (check with the device id)
+		rows, err := qtx.DeleteScreensByIds(ctx, db.DeleteScreensByIdsParams{
+			DeviceID: dID, Ids: ids,
+		})
+		if err != nil {
+			fmt.Errorf("delete screens: %w", err)
+		}
+		if int64(len(ids)) != rows {
+			return errScreenNotFound
+		}
+
+		// adjust the screens position after the deletion
+		err = qtx.CompactScreenPositions(ctx, dID)
+		if err != nil {
+			return fmt.Errorf("compating screen positions: %w", err)
+		}
+
+		return nil
+	})
+
+	return err
+}
+
+func (s *Service) deviceBelongsToUser(ctx context.Context, dID, uID int64) error {
+	_, err := s.q.GetDeviceByIdAndUser(ctx, db.GetDeviceByIdAndUserParams{ID: dID, UserID: uID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return errDeviceNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("get device: %w", err)
+	}
+
+	return nil
 }

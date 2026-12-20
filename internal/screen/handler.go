@@ -1,6 +1,8 @@
 package screen
 
 import (
+	"net/http"
+
 	"github.com/labstack/echo/v5"
 	"github.com/market-viewer/api-go/internal/auth"
 )
@@ -14,6 +16,7 @@ func NewHandler(s *Service) *Handler { return &Handler{s} }
 func (h *Handler) Routes(g *echo.Group) {
 	g.GET("", h.list)
 	g.POST("", h.create)
+	g.DELETE("", h.delete)
 }
 
 func (h *Handler) list(c *echo.Context) error {
@@ -51,4 +54,26 @@ func (h *Handler) create(c *echo.Context) error {
 	}
 
 	return c.JSON(201, createScreenResponse{ID: screen.ID, ScreenType: screen.Type, Position: screen.Position})
+}
+
+func (h *Handler) delete(c *echo.Context) error {
+	deviceId, err := echo.PathParam[int64](c, "id")
+	if err != nil {
+		return err
+	}
+
+	var req deleteScreenRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(&req); err != nil {
+		return err
+	}
+
+	err = h.s.delete(c.Request().Context(), deviceId, auth.UserID(c), req.ScreenIDs)
+	if err != nil {
+		return err
+	}
+
+	return c.NoContent(http.StatusNoContent)
 }

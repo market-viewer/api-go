@@ -9,11 +9,22 @@ Content-Type: application/json
 Authorization: Bearer {{login.token}}
 
 {
-    "screenType": "stock"
+    "screenType": "clock"
 }
 
 
 ### list screens
-GET {{base}}/device/4/screen
 # @ref login
+GET {{base}}/device/4/screen
 Authorization: Bearer {{login.token}}
+
+
+### delete screen
+# @ref login
+DELETE {{base}}/device/4/screen
+Authorization: Bearer {{login.token}}
+Content-Type: application/json
+
+{
+    "screenIds": [8, 9, 10, 11, 12]
+}

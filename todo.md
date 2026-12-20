@@ -1,4 +1,5 @@
 # next
+- the create screen needs to check if the user have the requiered api keys (for crypto and stock)
 - device controller + screens
 
 # in the future

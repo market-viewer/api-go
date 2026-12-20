@@ -11,3 +11,7 @@ type createScreenResponse struct {
 	ScreenType db.ScreenType `json:"screenType"`
 	Position   int32         `json:"position"`
 }
+
+type deleteScreenRequest struct {
+	ScreenIDs []int64 `json:"screenIds" validate:"required,min=1,unique"`
+}
