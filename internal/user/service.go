@@ -10,15 +10,21 @@ import (
 )
 
 type Service struct {
-	q *db.Queries
+	q          *db.Queries
+	validators map[db.ApiKeyProvider]KeyValidator
 }
 
-func NewService(q *db.Queries) *Service { return &Service{q} }
+func NewService(q *db.Queries, validators map[db.ApiKeyProvider]KeyValidator) *Service {
+	return &Service{q, validators}
+}
 
-// TODO: delete when everything is implemented
 var errNotImplemented = apperr.New(http.StatusNotImplemented, "Not implemented")
 var errUsrNotFound = apperr.NotFound("User not found")
 var errUsernameTaken = apperr.BadRequest("Username is already taken")
+
+type KeyValidator interface {
+	ValidateKey(ctx context.Context, key string) error
+}
 
 // username + providers the user has an api key for
 func (s *Service) profile(ctx context.Context, userID int64) (string, []db.ApiKeyProvider, error) {
@@ -68,6 +74,13 @@ func (s *Service) saveApiKey(ctx context.Context, userID int64, provider db.ApiK
 }
 
 func (s *Service) deleteApiKey(ctx context.Context, userID int64, provider db.ApiKeyProvider) error {
-	// TODO: return not found when the user has no key for the provider
-	return errNotImplemented
+	rows, err := s.q.DeleteApiKey(ctx, db.DeleteApiKeyParams{UserID: userID, Provider: provider})
+	if err != nil {
+		return fmt.Errorf("delete api key: %w", err)
+	}
+	if rows == 0 {
+		return apperr.NotFound(fmt.Sprintf("No API key for provider: %s", provider))
+	}
+
+	return nil
 }

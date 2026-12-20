@@ -5,3 +5,49 @@
 # @ref login
 GET {{base}}/user/profile
 Authorization: Bearer {{login.token}}
+
+
+### update username
+# @ref login
+PATCH {{base}}/user/username
+Authorization: Bearer {{login.token}}
+Content-Type: application/json
+
+{
+    "username": "ttt"
+}
+
+
+### list api keys
+# @ref login
+GET {{base}}/user/apiKey
+Authorization: Bearer {{login.token}}
+
+
+### save api key
+# @ref login
+POST {{base}}/user/apiKey
+Authorization: Bearer {{login.token}}
+Content-Type: application/json
+
+{
+    "endpoint": "coingecko",
+    "keyValue": "test-key"
+}
+
+
+### delete api key
+# @ref login
+DELETE {{base}}/user/apiKey
+Authorization: Bearer {{login.token}}
+Content-Type: application/json
+
+{
+    "endpoint": "gemini"
+}
+
+
+### delete account
+# @ref login
+DELETE {{base}}/user
+Authorization: Bearer {{login.token}}

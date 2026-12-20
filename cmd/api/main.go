@@ -3,9 +3,11 @@ package main
 import (
 	"context"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
@@ -14,6 +16,7 @@ import (
 	"github.com/market-viewer/api-go/internal/config"
 	"github.com/market-viewer/api-go/internal/db"
 	"github.com/market-viewer/api-go/internal/device"
+	"github.com/market-viewer/api-go/internal/provider"
 	"github.com/market-viewer/api-go/internal/rest"
 	"github.com/market-viewer/api-go/internal/screen"
 	"github.com/market-viewer/api-go/internal/user"
@@ -50,11 +53,17 @@ func main() {
 	//queries and concrete handlers
 	q := db.New(pool)
 
+	client := &http.Client{Timeout: 20 * time.Second}
+	//third party providers
+	coinGecko := provider.NewCoinGecko(client)
+
 	// create services
 	authS := auth.NewService(q, pool, cfg.JWT)
 	deviceS := device.NewService(q)
 	screenS := screen.NewService(q, pool)
-	userS := user.NewService(q)
+	userS := user.NewService(q, map[db.ApiKeyProvider]user.KeyValidator{
+		db.ApiKeyProviderCoingecko: coinGecko,
+	})
 
 	// create the server with all the dependencies
 	e := rest.New(cfg, logger, rest.Deps{

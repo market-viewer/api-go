@@ -37,7 +37,7 @@ func newRequestValidator() *requestValidator {
 
 	//validate enums
 	v.RegisterValidation("enum", func(fl validator.FieldLevel) bool {
-		e, ok := fl.Field().Interface().(interface{ Valid() bool })
+		e, ok := reflect.TypeAssert[interface{ Valid() bool }](fl.Field())
 		return ok && e.Valid()
 	})
 
