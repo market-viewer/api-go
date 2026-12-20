@@ -35,6 +35,12 @@ func newRequestValidator() *requestValidator {
 	v.RegisterAlias("password", fmt.Sprintf("required,min=%d,max=%d", passwordMin, passwordMax))
 	v.RegisterAlias("devicename", fmt.Sprintf("required,min=%d,max=%d", deviceNameMin, deviceNameMax))
 
+	//validate enums
+	v.RegisterValidation("enum", func(fl validator.FieldLevel) bool {
+		e, ok := fl.Field().Interface().(interface{ Valid() bool })
+		return ok && e.Valid()
+	})
+
 	return &requestValidator{v: v}
 }
 
@@ -68,6 +74,8 @@ func fieldMessage(fe validator.FieldError) string {
 		return fe.Field() + " must be at most " + fe.Param() + " characters"
 	case "eqfield":
 		return fe.Field() + " must match " + fe.Param()
+	case "oneof":
+		return fe.Field() + " must be one of " + fe.Param()
 	default:
 		return fe.Field() + " is invalid"
 	}
