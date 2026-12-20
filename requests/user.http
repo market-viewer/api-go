@@ -31,8 +31,8 @@ Authorization: Bearer {{login.token}}
 Content-Type: application/json
 
 {
-    "endpoint": "coingecko",
-    "keyValue": "some api key"
+    "endpoint": "twelve_data",
+    "keyValue": "some key"
 }
 
 

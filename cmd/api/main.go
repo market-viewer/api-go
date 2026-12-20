@@ -64,13 +64,17 @@ func main() {
 
 	//third party providers
 	coinGecko := provider.NewCoinGecko(client)
+	twelveData := provider.NewTwelveData(client)
+	gemini := provider.NewGemini(client)
 
 	// create services
 	authS := auth.NewService(q, pool, cfg.JWT)
 	deviceS := device.NewService(q)
 	screenS := screen.NewService(q, pool)
 	userS := user.NewService(q, map[db.ApiKeyProvider]user.KeyValidator{
-		db.ApiKeyProviderCoingecko: coinGecko,
+		db.ApiKeyProviderCoingecko:  coinGecko,
+		db.ApiKeyProviderTwelveData: twelveData,
+		db.ApiKeyProviderGemini:     gemini,
 	},
 		crypt)
 
