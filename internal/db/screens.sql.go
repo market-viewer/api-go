@@ -233,7 +233,7 @@ func (q *Queries) GetAITextScreensForDevice(ctx context.Context, deviceID int64)
 		return nil, err
 	}
 	defer rows.Close()
-	var items []AiTextScreen
+	items := []AiTextScreen{}
 	for rows.Next() {
 		var i AiTextScreen
 		if err := rows.Scan(
@@ -282,7 +282,7 @@ func (q *Queries) GetClockScreensForDevice(ctx context.Context, deviceID int64) 
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ClockScreen
+	items := []ClockScreen{}
 	for rows.Next() {
 		var i ClockScreen
 		if err := rows.Scan(
@@ -341,7 +341,7 @@ func (q *Queries) GetCryptoScreensForDevice(ctx context.Context, deviceID int64)
 		return nil, err
 	}
 	defer rows.Close()
-	var items []CryptoScreen
+	items := []CryptoScreen{}
 	for rows.Next() {
 		var i CryptoScreen
 		if err := rows.Scan(
@@ -427,7 +427,7 @@ func (q *Queries) GetScreensForDevice(ctx context.Context, deviceID int64) ([]Sc
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Screen
+	items := []Screen{}
 	for rows.Next() {
 		var i Screen
 		if err := rows.Scan(
@@ -485,7 +485,7 @@ func (q *Queries) GetStockScreensForDevice(ctx context.Context, deviceID int64) 
 		return nil, err
 	}
 	defer rows.Close()
-	var items []StockScreen
+	items := []StockScreen{}
 	for rows.Next() {
 		var i StockScreen
 		if err := rows.Scan(
@@ -538,7 +538,7 @@ func (q *Queries) GetTimerScreensForDevice(ctx context.Context, deviceID int64) 
 		return nil, err
 	}
 	defer rows.Close()
-	var items []TimerScreen
+	items := []TimerScreen{}
 	for rows.Next() {
 		var i TimerScreen
 		if err := rows.Scan(&i.ScreenID, &i.Name); err != nil {

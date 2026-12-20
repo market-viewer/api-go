@@ -10,6 +10,7 @@ import (
 	"github.com/market-viewer/api-go/internal/device"
 	"github.com/market-viewer/api-go/internal/rest/middleware"
 	"github.com/market-viewer/api-go/internal/screen"
+	"github.com/market-viewer/api-go/internal/user"
 )
 
 type Deps struct {
@@ -20,6 +21,8 @@ type Deps struct {
 	DeviceH *device.Handler
 	// screen
 	ScreenH *screen.Handler
+	// user
+	UserH *user.Handler
 }
 
 func New(cfg config.Config, logger *slog.Logger, d Deps) *echo.Echo {

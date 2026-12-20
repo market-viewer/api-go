@@ -5,6 +5,8 @@
 
 # in the future
 - add SSO
+- add open-api
+- caching third party reponses (like the invalid and valid asset names)
 
 # change in the android app 
 - enums values? now they are lower case (time format changed), dont know if they are hardcoded or the device fetches them

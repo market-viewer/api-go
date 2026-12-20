@@ -104,7 +104,7 @@ func (q *Queries) GetApiKeyProvidersByUser(ctx context.Context, userID int64) ([
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ApiKeyProvider
+	items := []ApiKeyProvider{}
 	for rows.Next() {
 		var provider ApiKeyProvider
 		if err := rows.Scan(&provider); err != nil {
@@ -130,7 +130,7 @@ func (q *Queries) GetApiKeysByUser(ctx context.Context, userID int64) ([]ApiKey,
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ApiKey
+	items := []ApiKey{}
 	for rows.Next() {
 		var i ApiKey
 		if err := rows.Scan(

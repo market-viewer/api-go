@@ -36,7 +36,7 @@ func (q *Queries) GetUnusedRecoveryCodesByUser(ctx context.Context, userID int64
 		return nil, err
 	}
 	defer rows.Close()
-	var items []RecoveryCode
+	items := []RecoveryCode{}
 	for rows.Next() {
 		var i RecoveryCode
 		if err := rows.Scan(

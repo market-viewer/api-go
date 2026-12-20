@@ -66,8 +66,8 @@ func (r *requestValidator) Validate(i any) error {
 // convert the validaton field error to human readable output
 func fieldMessage(fe validator.FieldError) string {
 	switch fe.ActualTag() {
-	case "requiered":
-		return fe.Field() + " is requiered"
+	case "required":
+		return fe.Field() + " is required"
 	case "min":
 		return fe.Field() + " must be at least " + fe.Param() + unit(fe)
 	case "max":

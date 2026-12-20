@@ -9,6 +9,7 @@ sql:
         out: internal/db
         sql_package: pgx/v5
         emit_enum_valid_method: true
+        emit_empty_slices: true
         
         overrides:
           - db_type: "uuid"

@@ -1,0 +1,7 @@
+# @import ./auth.http
+@base = http://localhost:8080
+
+### get user profile
+# @ref login
+GET {{base}}/user/profile
+Authorization: Bearer {{login.token}}

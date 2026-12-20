@@ -132,7 +132,7 @@ func (q *Queries) GetDevicesWithScreenCountByUser(ctx context.Context, userID in
 		return nil, err
 	}
 	defer rows.Close()
-	var items []GetDevicesWithScreenCountByUserRow
+	items := []GetDevicesWithScreenCountByUserRow{}
 	for rows.Next() {
 		var i GetDevicesWithScreenCountByUserRow
 		if err := rows.Scan(

@@ -5,9 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/jackc/pgerrcode"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/market-viewer/api-go/internal/apperr"
 	"github.com/market-viewer/api-go/internal/db"
 )
@@ -42,7 +40,7 @@ func (s *Service) get(ctx context.Context, id, userID int64) (db.Device, error) 
 func (s *Service) create(ctx context.Context, userID int64, name string) (db.Device, error) {
 	// no check if the device with the name exists, the UNIQUE constraint in the db return error anyways
 	d, err := s.q.CreateDevice(ctx, db.CreateDeviceParams{UserID: userID, Name: name})
-	if isUniqueViolation(err) {
+	if db.IsUniqueViolation(err) {
 		return db.Device{}, nameTakenErr(name)
 	}
 	if err != nil {
@@ -57,7 +55,7 @@ func (s *Service) rename(ctx context.Context, id, userID int64, name string) (db
 	if errors.Is(err, pgx.ErrNoRows) {
 		return db.Device{}, errNotFound
 	}
-	if isUniqueViolation(err) {
+	if db.IsUniqueViolation(err) {
 		return db.Device{}, nameTakenErr(name)
 	}
 	if err != nil {
@@ -80,10 +78,4 @@ func (s *Service) delete(ctx context.Context, id, userID int64) error {
 
 func nameTakenErr(name string) error {
 	return apperr.BadRequest(fmt.Sprintf("Device with name '%s' already exists on your account", name))
-}
-
-// if the pg query returned error because of the unique violation
-func isUniqueViolation(err error) bool {
-	var pgErr *pgconn.PgError
-	return errors.As(err, &pgErr) && pgErr.Code == pgerrcode.UniqueViolation
 }
