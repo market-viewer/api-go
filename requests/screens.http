@@ -1,0 +1,19 @@
+# @import ./auth.http
+@base = http://localhost:8080
+
+
+### create screen
+# @ref login
+POST {{base}}/device/4/screen
+Content-Type: application/json
+Authorization: Bearer {{login.token}}
+
+{
+    "screenType": "stock"
+}
+
+
+### list screens
+GET {{base}}/device/4/screen
+# @ref login
+Authorization: Bearer {{login.token}}

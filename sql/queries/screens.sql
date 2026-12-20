@@ -54,9 +54,7 @@ WHERE s.id = new_order.id
 
 
 -- name: CreateStockScreen :one
-INSERT INTO stock_screens (
-    screen_id, symbol, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes
-) VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO stock_screens (screen_id) VALUES ($1)
 RETURNING *;
 
 -- name: GetStockScreen :one
@@ -95,9 +93,7 @@ RETURNING *;
 
 
 -- name: CreateCryptoScreen :one
-INSERT INTO crypto_screens (
-    screen_id, asset_name, currency, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO crypto_screens (screen_id) VALUES ($1)
 RETURNING *;
 
 -- name: GetCryptoScreen :one
@@ -142,9 +138,7 @@ WHERE screen_id = $1
 RETURNING *;
 
 -- name: CreateClockScreen :one
-INSERT INTO clock_screens (
-    screen_id, timezone, clock_type, time_format
-) VALUES ($1, $2, $3, $4)
+INSERT INTO clock_screens (screen_id) VALUES ($1)
 RETURNING *;
 
 -- name: GetClockScreen :one
@@ -165,9 +159,7 @@ WHERE screen_id = $1
 RETURNING *;
 
 -- name: CreateTimerScreen :one
-INSERT INTO timer_screens (
-    screen_id, name
-) VALUES ($1, $2)
+INSERT INTO timer_screens (screen_id) VALUES ($1)
 RETURNING *;
 
 -- name: GetTimerScreen :one
@@ -187,9 +179,7 @@ RETURNING *;
 
 
 -- name: CreateAITextScreen :one
-INSERT INTO ai_text_screens (
-    screen_id, prompt, fetch_interval_hours
-) VALUES ($1, $2, $3)
+INSERT INTO ai_text_screens (screen_id) VALUES ($1)
 RETURNING *;
 
 -- name: GetAITextScreen :one

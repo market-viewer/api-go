@@ -40,20 +40,12 @@ func (q *Queries) CountScreensByDevice(ctx context.Context, deviceID int64) (int
 }
 
 const createAITextScreen = `-- name: CreateAITextScreen :one
-INSERT INTO ai_text_screens (
-    screen_id, prompt, fetch_interval_hours
-) VALUES ($1, $2, $3)
+INSERT INTO ai_text_screens (screen_id) VALUES ($1)
 RETURNING screen_id, prompt, display_text, fetch_interval_hours, last_fetch_time
 `
 
-type CreateAITextScreenParams struct {
-	ScreenID           int64
-	Prompt             string
-	FetchIntervalHours int32
-}
-
-func (q *Queries) CreateAITextScreen(ctx context.Context, arg CreateAITextScreenParams) (AiTextScreen, error) {
-	row := q.db.QueryRow(ctx, createAITextScreen, arg.ScreenID, arg.Prompt, arg.FetchIntervalHours)
+func (q *Queries) CreateAITextScreen(ctx context.Context, screenID int64) (AiTextScreen, error) {
+	row := q.db.QueryRow(ctx, createAITextScreen, screenID)
 	var i AiTextScreen
 	err := row.Scan(
 		&i.ScreenID,
@@ -66,26 +58,12 @@ func (q *Queries) CreateAITextScreen(ctx context.Context, arg CreateAITextScreen
 }
 
 const createClockScreen = `-- name: CreateClockScreen :one
-INSERT INTO clock_screens (
-    screen_id, timezone, clock_type, time_format
-) VALUES ($1, $2, $3, $4)
+INSERT INTO clock_screens (screen_id) VALUES ($1)
 RETURNING screen_id, timezone, clock_type, time_format
 `
 
-type CreateClockScreenParams struct {
-	ScreenID   int64
-	Timezone   string
-	ClockType  ClockType
-	TimeFormat TimeFormat
-}
-
-func (q *Queries) CreateClockScreen(ctx context.Context, arg CreateClockScreenParams) (ClockScreen, error) {
-	row := q.db.QueryRow(ctx, createClockScreen,
-		arg.ScreenID,
-		arg.Timezone,
-		arg.ClockType,
-		arg.TimeFormat,
-	)
+func (q *Queries) CreateClockScreen(ctx context.Context, screenID int64) (ClockScreen, error) {
+	row := q.db.QueryRow(ctx, createClockScreen, screenID)
 	var i ClockScreen
 	err := row.Scan(
 		&i.ScreenID,
@@ -97,34 +75,12 @@ func (q *Queries) CreateClockScreen(ctx context.Context, arg CreateClockScreenPa
 }
 
 const createCryptoScreen = `-- name: CreateCryptoScreen :one
-INSERT INTO crypto_screens (
-    screen_id, asset_name, currency, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO crypto_screens (screen_id) VALUES ($1)
 RETURNING screen_id, asset_name, currency, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes, price, price_change, all_time_high, all_time_high_change, graph_data, fetch_time_price, fetch_time_graph
 `
 
-type CreateCryptoScreenParams struct {
-	ScreenID             int64
-	AssetName            string
-	Currency             string
-	TimeFrame            AssetTimeFrame
-	DisplayGraph         bool
-	GraphType            GraphType
-	SimpleDisplay        bool
-	FetchIntervalMinutes int32
-}
-
-func (q *Queries) CreateCryptoScreen(ctx context.Context, arg CreateCryptoScreenParams) (CryptoScreen, error) {
-	row := q.db.QueryRow(ctx, createCryptoScreen,
-		arg.ScreenID,
-		arg.AssetName,
-		arg.Currency,
-		arg.TimeFrame,
-		arg.DisplayGraph,
-		arg.GraphType,
-		arg.SimpleDisplay,
-		arg.FetchIntervalMinutes,
-	)
+func (q *Queries) CreateCryptoScreen(ctx context.Context, screenID int64) (CryptoScreen, error) {
+	row := q.db.QueryRow(ctx, createCryptoScreen, screenID)
 	var i CryptoScreen
 	err := row.Scan(
 		&i.ScreenID,
@@ -172,32 +128,12 @@ func (q *Queries) CreateScreen(ctx context.Context, arg CreateScreenParams) (Scr
 }
 
 const createStockScreen = `-- name: CreateStockScreen :one
-INSERT INTO stock_screens (
-    screen_id, symbol, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes
-) VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO stock_screens (screen_id) VALUES ($1)
 RETURNING screen_id, symbol, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes, name, currency, price, price_change, graph_data, is_market_open, last_fetch_time
 `
 
-type CreateStockScreenParams struct {
-	ScreenID             int64
-	Symbol               string
-	TimeFrame            AssetTimeFrame
-	DisplayGraph         bool
-	GraphType            GraphType
-	SimpleDisplay        bool
-	FetchIntervalMinutes int32
-}
-
-func (q *Queries) CreateStockScreen(ctx context.Context, arg CreateStockScreenParams) (StockScreen, error) {
-	row := q.db.QueryRow(ctx, createStockScreen,
-		arg.ScreenID,
-		arg.Symbol,
-		arg.TimeFrame,
-		arg.DisplayGraph,
-		arg.GraphType,
-		arg.SimpleDisplay,
-		arg.FetchIntervalMinutes,
-	)
+func (q *Queries) CreateStockScreen(ctx context.Context, screenID int64) (StockScreen, error) {
+	row := q.db.QueryRow(ctx, createStockScreen, screenID)
 	var i StockScreen
 	err := row.Scan(
 		&i.ScreenID,
@@ -219,19 +155,12 @@ func (q *Queries) CreateStockScreen(ctx context.Context, arg CreateStockScreenPa
 }
 
 const createTimerScreen = `-- name: CreateTimerScreen :one
-INSERT INTO timer_screens (
-    screen_id, name
-) VALUES ($1, $2)
+INSERT INTO timer_screens (screen_id) VALUES ($1)
 RETURNING screen_id, name
 `
 
-type CreateTimerScreenParams struct {
-	ScreenID int64
-	Name     string
-}
-
-func (q *Queries) CreateTimerScreen(ctx context.Context, arg CreateTimerScreenParams) (TimerScreen, error) {
-	row := q.db.QueryRow(ctx, createTimerScreen, arg.ScreenID, arg.Name)
+func (q *Queries) CreateTimerScreen(ctx context.Context, screenID int64) (TimerScreen, error) {
+	row := q.db.QueryRow(ctx, createTimerScreen, screenID)
 	var i TimerScreen
 	err := row.Scan(&i.ScreenID, &i.Name)
 	return i, err

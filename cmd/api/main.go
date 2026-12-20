@@ -15,6 +15,7 @@ import (
 	"github.com/market-viewer/api-go/internal/db"
 	"github.com/market-viewer/api-go/internal/device"
 	"github.com/market-viewer/api-go/internal/rest"
+	"github.com/market-viewer/api-go/internal/screen"
 )
 
 func main() {
@@ -51,12 +52,14 @@ func main() {
 	// create services
 	authS := auth.NewService(q, pool, cfg.JWT)
 	deviceS := device.NewService(q)
+	screenS := screen.NewService(q, pool)
 
 	// create the server with all the dependencies
 	e := rest.New(cfg, logger, rest.Deps{
 		AuthMW:  authS.Middleware(),
 		AuthH:   auth.NewHandler(authS),
 		DeviceH: device.NewHandler(deviceS),
+		ScreenH: screen.NewHandler(screenS),
 	})
 
 	//server with in-flight requests to finish on shutdown

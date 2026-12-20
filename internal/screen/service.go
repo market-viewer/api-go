@@ -1,0 +1,114 @@
+package screen
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/market-viewer/api-go/internal/apperr"
+	"github.com/market-viewer/api-go/internal/db"
+	"github.com/market-viewer/api-go/internal/screen/kind"
+)
+
+type Service struct {
+	q    *db.Queries
+	pool *pgxpool.Pool
+}
+
+func NewService(q *db.Queries, pool *pgxpool.Pool) *Service { return &Service{q: q, pool: pool} }
+
+const maxScreensPerDevice = 10
+
+// errors
+var errScreenCountExceeded = apperr.BadRequest("Maximum screen count")
+var errDeviceNotFound = apperr.NotFound("Device not found")
+
+func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID int64) (db.Screen, error) {
+	var screen db.Screen
+
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		qtx := s.q.WithTx(tx)
+
+		// check that the device belongs to the user
+		_, err := qtx.GetDeviceByIdAndUser(ctx, db.GetDeviceByIdAndUserParams{
+			ID:     dID,
+			UserID: uID,
+		})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return errDeviceNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("get device: %w", err)
+		}
+
+		//get the current screen count
+		sCount, err := qtx.CountScreensByDevice(ctx, dID)
+		if err != nil {
+			return fmt.Errorf("get screen count: %w", err)
+		}
+
+		//screens per device have limit
+		if sCount >= maxScreensPerDevice {
+			return errScreenCountExceeded
+		}
+
+		// create the base shared screen
+		screen, err = qtx.CreateScreen(ctx, db.CreateScreenParams{
+			DeviceID: dID,
+			Type:     t,
+			Position: int32(sCount),
+		})
+
+		if err != nil {
+			return err
+		}
+
+		// create the concrete screen
+		k, ok := kind.Kinds[t]
+		if !ok {
+			return fmt.Errorf("invalid screen type: %w", err)
+		}
+		if err := k.Create(ctx, qtx, screen.ID); err != nil {
+			return fmt.Errorf("create %s screen: %w", t, err)
+		}
+
+		return nil
+	})
+
+	return screen, err
+}
+
+func (s *Service) list(ctx context.Context, dID int64, uID int64) ([]any, error) {
+	// check that the device belongs to the user
+	_, err := s.q.GetDeviceByIdAndUser(ctx, db.GetDeviceByIdAndUserParams{ID: dID, UserID: uID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, errDeviceNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get device: %w", err)
+	}
+
+	// base screens, already ordered by position
+	screens, err := s.q.GetScreensForDevice(ctx, dID)
+	if err != nil {
+		return nil, fmt.Errorf("get screens: %w", err)
+	}
+
+	// load the concrete data for every screen
+	out := make([]any, len(screens))
+	for i, screen := range screens {
+		k, ok := kind.Kinds[screen.Type]
+		if !ok {
+			return nil, fmt.Errorf("unknown screen type %q", screen.Type)
+		}
+
+		out[i], err = k.Get(ctx, s.q, screen)
+		if err != nil {
+			return nil, fmt.Errorf("get %s screen %d: %w", screen.Type, screen.ID, err)
+		}
+	}
+
+	return out, nil
+}

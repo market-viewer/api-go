@@ -55,6 +55,16 @@ func (ns NullApiKeyProvider) Value() (driver.Value, error) {
 	return string(ns.ApiKeyProvider), nil
 }
 
+func (e ApiKeyProvider) Valid() bool {
+	switch e {
+	case ApiKeyProviderCoingecko,
+		ApiKeyProviderTwelveData,
+		ApiKeyProviderGemini:
+		return true
+	}
+	return false
+}
+
 type AssetTimeFrame string
 
 const (
@@ -105,6 +115,23 @@ func (ns NullAssetTimeFrame) Value() (driver.Value, error) {
 	return string(ns.AssetTimeFrame), nil
 }
 
+func (e AssetTimeFrame) Valid() bool {
+	switch e {
+	case AssetTimeFrame5min,
+		AssetTimeFrame1h,
+		AssetTimeFrame5h,
+		AssetTimeFrame24h,
+		AssetTimeFrame7day,
+		AssetTimeFrame14day,
+		AssetTimeFrame30day,
+		AssetTimeFrame200day,
+		AssetTimeFrame1year,
+		AssetTimeFrame5year:
+		return true
+	}
+	return false
+}
+
 type ClockType string
 
 const (
@@ -145,6 +172,15 @@ func (ns NullClockType) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.ClockType), nil
+}
+
+func (e ClockType) Valid() bool {
+	switch e {
+	case ClockTypeAnalog,
+		ClockTypeDigital:
+		return true
+	}
+	return false
 }
 
 type GraphType string
@@ -189,6 +225,15 @@ func (ns NullGraphType) Value() (driver.Value, error) {
 	return string(ns.GraphType), nil
 }
 
+func (e GraphType) Valid() bool {
+	switch e {
+	case GraphTypeCandle,
+		GraphTypeLine:
+		return true
+	}
+	return false
+}
+
 type OauthProvider string
 
 const (
@@ -228,6 +273,14 @@ func (ns NullOauthProvider) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.OauthProvider), nil
+}
+
+func (e OauthProvider) Valid() bool {
+	switch e {
+	case OauthProviderGithub:
+		return true
+	}
+	return false
 }
 
 type ScreenType string
@@ -275,6 +328,18 @@ func (ns NullScreenType) Value() (driver.Value, error) {
 	return string(ns.ScreenType), nil
 }
 
+func (e ScreenType) Valid() bool {
+	switch e {
+	case ScreenTypeCrypto,
+		ScreenTypeStock,
+		ScreenTypeClock,
+		ScreenTypeTimer,
+		ScreenTypeAiText:
+		return true
+	}
+	return false
+}
+
 type TimeFormat string
 
 const (
@@ -315,6 +380,15 @@ func (ns NullTimeFormat) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.TimeFormat), nil
+}
+
+func (e TimeFormat) Valid() bool {
+	switch e {
+	case TimeFormat12h,
+		TimeFormat24h:
+		return true
+	}
+	return false
 }
 
 type AiTextScreen struct {

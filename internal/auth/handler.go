@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"net/http"
 	"strings"
 
 	"github.com/labstack/echo/v5"
@@ -40,7 +41,7 @@ func (h *Handler) register(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(200, registerResponse{Message: "user registered", RecoveryCodes: recoveryCodes})
+	return c.JSON(http.StatusCreated, registerResponse{Message: "user registered", RecoveryCodes: recoveryCodes})
 }
 
 func (h *Handler) login(c *echo.Context) error {
@@ -64,7 +65,7 @@ func (h *Handler) login(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(200, tokensReponse{Token: token, RefreshToken: refreshToken})
+	return c.JSON(http.StatusOK, tokensReponse{Token: token, RefreshToken: refreshToken})
 }
 
 func (h *Handler) refresh(c *echo.Context) error {
@@ -86,7 +87,7 @@ func (h *Handler) refresh(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(200, tokensReponse{token, refreshToken})
+	return c.JSON(http.StatusOK, tokensReponse{token, refreshToken})
 }
 
 func (h *Handler) recover(c *echo.Context) error {
@@ -108,5 +109,5 @@ func (h *Handler) recover(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(200, messageResponse{Message: "Password updated successfully"})
+	return c.JSON(http.StatusOK, messageResponse{Message: "Password updated successfully"})
 }

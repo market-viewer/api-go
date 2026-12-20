@@ -9,6 +9,7 @@ import (
 	"github.com/market-viewer/api-go/internal/config"
 	"github.com/market-viewer/api-go/internal/device"
 	"github.com/market-viewer/api-go/internal/rest/middleware"
+	"github.com/market-viewer/api-go/internal/screen"
 )
 
 type Deps struct {
@@ -17,6 +18,8 @@ type Deps struct {
 	AuthH  *auth.Handler
 	// device
 	DeviceH *device.Handler
+	// screen
+	ScreenH *screen.Handler
 }
 
 func New(cfg config.Config, logger *slog.Logger, d Deps) *echo.Echo {
@@ -26,7 +29,7 @@ func New(cfg config.Config, logger *slog.Logger, d Deps) *echo.Echo {
 		Logger:           logger,
 	})
 
-	// add request body validator (used in json refelct string)
+	// add request body validator (used in json reflect string)
 	e.Validator = newRequestValidator()
 
 	e.Pre(
