@@ -66,11 +66,6 @@ func (s *Service) delete(ctx context.Context, userID int64) error {
 	return nil
 }
 
-func (s *Service) listApiKeys(ctx context.Context, userID int64) ([]db.ApiKey, error) {
-	// TODO: decrypt the values
-	return nil, errNotImplemented
-}
-
 // creates the key, or replaces the value if the user already has one for the provider
 func (s *Service) saveApiKey(ctx context.Context, userID int64, provider db.ApiKeyProvider, value string) error {
 	v, ok := s.validators[provider]

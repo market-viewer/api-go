@@ -20,7 +20,6 @@ func (h *Handler) Routes(g *echo.Group) {
 	g.PATCH("/username", h.updateUsername)
 	g.DELETE("", h.delete)
 
-	g.GET("/apiKey", h.listApiKeys)
 	g.POST("/apiKey", h.saveApiKey)
 	g.DELETE("/apiKey", h.deleteApiKey)
 }
@@ -59,11 +58,6 @@ func (h *Handler) delete(c *echo.Context) error {
 	}
 
 	return c.NoContent(http.StatusNoContent)
-}
-
-func (h *Handler) listApiKeys(c *echo.Context) error {
-	// TODO: []apiKeyResponse
-	return errNotImplemented
 }
 
 func (h *Handler) saveApiKey(c *echo.Context) error {
