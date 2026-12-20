@@ -2,20 +2,24 @@ package user
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 
 	"github.com/market-viewer/api-go/internal/apperr"
+	"github.com/market-viewer/api-go/internal/crypt"
 	"github.com/market-viewer/api-go/internal/db"
+	appProvider "github.com/market-viewer/api-go/internal/provider"
 )
 
 type Service struct {
 	q          *db.Queries
 	validators map[db.ApiKeyProvider]KeyValidator
+	crypt      *crypt.Cipher
 }
 
-func NewService(q *db.Queries, validators map[db.ApiKeyProvider]KeyValidator) *Service {
-	return &Service{q, validators}
+func NewService(q *db.Queries, validators map[db.ApiKeyProvider]KeyValidator, crypt *crypt.Cipher) *Service {
+	return &Service{q, validators, crypt}
 }
 
 var errNotImplemented = apperr.New(http.StatusNotImplemented, "Not implemented")
@@ -69,8 +73,33 @@ func (s *Service) listApiKeys(ctx context.Context, userID int64) ([]db.ApiKey, e
 
 // creates the key, or replaces the value if the user already has one for the provider
 func (s *Service) saveApiKey(ctx context.Context, userID int64, provider db.ApiKeyProvider, value string) error {
-	// TODO: check the key with the provider, encrypt the value
-	return errNotImplemented
+	v, ok := s.validators[provider]
+	if !ok {
+		return fmt.Errorf("invalid provider: %q", provider)
+	}
+
+	//check if the api key is valid
+	err := v.ValidateKey(ctx, value)
+	if errors.Is(err, appProvider.ErrInvalidKey) {
+		return apperr.BadRequest("Invalid API key")
+	}
+	if err != nil {
+		return err
+	}
+
+	// todo encrypt the key
+	encryptedKey := s.crypt.Encrypt(value)
+
+	err = s.q.SaveApiKey(ctx, db.SaveApiKeyParams{
+		UserID:   userID,
+		Provider: provider,
+		Value:    encryptedKey,
+	})
+	if err != nil {
+		return fmt.Errorf("save api key: %w", err)
+	}
+
+	return nil
 }
 
 func (s *Service) deleteApiKey(ctx context.Context, userID int64, provider db.ApiKeyProvider) error {

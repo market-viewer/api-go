@@ -14,6 +14,7 @@ import (
 	"github.com/labstack/echo/v5"
 	"github.com/market-viewer/api-go/internal/auth"
 	"github.com/market-viewer/api-go/internal/config"
+	"github.com/market-viewer/api-go/internal/crypt"
 	"github.com/market-viewer/api-go/internal/db"
 	"github.com/market-viewer/api-go/internal/device"
 	"github.com/market-viewer/api-go/internal/provider"
@@ -54,6 +55,13 @@ func main() {
 	q := db.New(pool)
 
 	client := &http.Client{Timeout: 20 * time.Second}
+
+	//encryption functions
+	crypt, err := crypt.New(cfg.EncryptKey)
+	if err != nil {
+		panic(err)
+	}
+
 	//third party providers
 	coinGecko := provider.NewCoinGecko(client)
 
@@ -63,7 +71,8 @@ func main() {
 	screenS := screen.NewService(q, pool)
 	userS := user.NewService(q, map[db.ApiKeyProvider]user.KeyValidator{
 		db.ApiKeyProviderCoingecko: coinGecko,
-	})
+	},
+		crypt)
 
 	// create the server with all the dependencies
 	e := rest.New(cfg, logger, rest.Deps{

@@ -32,7 +32,7 @@ Content-Type: application/json
 
 {
     "endpoint": "coingecko",
-    "keyValue": "test-key"
+    "keyValue": "some api key"
 }
 
 

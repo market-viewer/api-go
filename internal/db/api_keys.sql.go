@@ -9,31 +9,6 @@ import (
 	"context"
 )
 
-const createApiKey = `-- name: CreateApiKey :one
-INSERT INTO api_keys (
-    user_id, provider, value
-) VALUES ($1, $2, $3)
-RETURNING id, user_id, provider, value
-`
-
-type CreateApiKeyParams struct {
-	UserID   int64
-	Provider ApiKeyProvider
-	Value    string
-}
-
-func (q *Queries) CreateApiKey(ctx context.Context, arg CreateApiKeyParams) (ApiKey, error) {
-	row := q.db.QueryRow(ctx, createApiKey, arg.UserID, arg.Provider, arg.Value)
-	var i ApiKey
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.Provider,
-		&i.Value,
-	)
-	return i, err
-}
-
 const deleteApiKey = `-- name: DeleteApiKey :execrows
 DELETE FROM api_keys
 WHERE user_id = $1 AND provider = $2
@@ -149,22 +124,19 @@ func (q *Queries) GetApiKeysByUser(ctx context.Context, userID int64) ([]ApiKey,
 	return items, nil
 }
 
-const updateApiKeyValue = `-- name: UpdateApiKeyValue :execrows
-UPDATE api_keys
-SET value = $3
-WHERE user_id = $1 AND provider = $2
+const saveApiKey = `-- name: SaveApiKey :exec
+INSERT INTO api_keys (user_id, provider, value)
+VALUES ($1, $2, $3)
+ON CONFLICT (user_id, provider) DO UPDATE SET value = EXCLUDED.value
 `
 
-type UpdateApiKeyValueParams struct {
+type SaveApiKeyParams struct {
 	UserID   int64
 	Provider ApiKeyProvider
 	Value    string
 }
 
-func (q *Queries) UpdateApiKeyValue(ctx context.Context, arg UpdateApiKeyValueParams) (int64, error) {
-	result, err := q.db.Exec(ctx, updateApiKeyValue, arg.UserID, arg.Provider, arg.Value)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected(), nil
+func (q *Queries) SaveApiKey(ctx context.Context, arg SaveApiKeyParams) error {
+	_, err := q.db.Exec(ctx, saveApiKey, arg.UserID, arg.Provider, arg.Value)
+	return err
 }

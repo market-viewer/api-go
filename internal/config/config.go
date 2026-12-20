@@ -13,12 +13,12 @@ type Config struct {
 	DeployEnvironment string `envconfig:"DEPLOY_ENVIRONMENT" default:"local"`
 	FrontendURL       string `envconfig:"FRONTEND_URL" default:"http://localhost:3000"`
 	ShowErrorTrace    bool   `envconfig:"SHOW_ERROR_TRACE" default:"false"`
+	EncryptKey        string `envconfig:"ENCRYPT_KEY" required:"true"`
 
-	DB      DBConfig
-	JWT     JWTConfig
-	Encrypt EncryptConfig
-	GitHub  GitHubConfig
-	Gemini  GeminiConfig
+	DB     DBConfig
+	JWT    JWTConfig
+	GitHub GitHubConfig
+	Gemini GeminiConfig
 }
 
 type DBConfig struct {
@@ -44,11 +44,6 @@ type JWTConfig struct {
 	Secret            string        `envconfig:"JWT_SECRET" required:"true"`
 	Expiration        time.Duration `envconfig:"JWT_EXPIRATION" default:"10m"`
 	RefreshExpiration time.Duration `envconfig:"JWT_REFRESH_EXPIRATION" default:"120h"`
-}
-
-type EncryptConfig struct {
-	Password string `envconfig:"ENCRYPT_PASSWORD" required:"true"`
-	Salt     string `envconfig:"ENCRYPT_SALT" required:"true"`
 }
 
 // GitHub SSO is optional, as in the Spring app.

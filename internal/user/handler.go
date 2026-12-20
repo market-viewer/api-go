@@ -67,8 +67,21 @@ func (h *Handler) listApiKeys(c *echo.Context) error {
 }
 
 func (h *Handler) saveApiKey(c *echo.Context) error {
-	// TODO: saveApiKeyRequest -> no content
-	return errNotImplemented
+	var req saveApiKeyRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+
+	if err := c.Validate(&req); err != nil {
+		return err
+	}
+
+	err := h.s.saveApiKey(c.Request().Context(), auth.UserID(c), req.Provider, req.Value)
+	if err != nil {
+		return err
+	}
+
+	return c.NoContent(http.StatusNoContent)
 }
 
 func (h *Handler) deleteApiKey(c *echo.Context) error {

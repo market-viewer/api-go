@@ -17,16 +17,10 @@ SELECT EXISTS (
     SELECT 1 FROM api_keys WHERE user_id = $1 AND provider = $2
 );
 
--- name: UpdateApiKeyValue :execrows
-UPDATE api_keys
-SET value = $3
-WHERE user_id = $1 AND provider = $2;
-
--- name: CreateApiKey :one
-INSERT INTO api_keys (
-    user_id, provider, value
-) VALUES ($1, $2, $3)
-RETURNING *;
+-- name: SaveApiKey :exec
+INSERT INTO api_keys (user_id, provider, value)
+VALUES ($1, $2, $3)
+ON CONFLICT (user_id, provider) DO UPDATE SET value = EXCLUDED.value;
 
 -- name: DeleteApiKey :execrows
 DELETE FROM api_keys
