@@ -76,6 +76,8 @@ func fieldMessage(fe validator.FieldError) string {
 		return fe.Field() + " must match " + fe.Param()
 	case "oneof":
 		return fe.Field() + " must be one of " + fe.Param()
+	case "unique":
+		return fe.Field() + " values must be unique"
 	default:
 		return fe.Field() + " is invalid"
 	}

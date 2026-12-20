@@ -17,6 +17,8 @@ func (h *Handler) Routes(g *echo.Group) {
 	g.GET("", h.list)
 	g.POST("", h.create)
 	g.DELETE("", h.delete)
+	g.PATCH("/order", h.reorder)
+
 }
 
 func (h *Handler) list(c *echo.Context) error {
@@ -71,6 +73,28 @@ func (h *Handler) delete(c *echo.Context) error {
 	}
 
 	err = h.s.delete(c.Request().Context(), deviceId, auth.UserID(c), req.ScreenIDs)
+	if err != nil {
+		return err
+	}
+
+	return c.NoContent(http.StatusNoContent)
+}
+
+func (h *Handler) reorder(c *echo.Context) error {
+	deviceId, err := echo.PathParam[int64](c, "id")
+	if err != nil {
+		return err
+	}
+
+	var req reorderScreensRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(&req); err != nil {
+		return err
+	}
+
+	err = h.s.reorder(c.Request().Context(), deviceId, auth.UserID(c), req.NewOrderIDs)
 	if err != nil {
 		return err
 	}

@@ -26,5 +26,18 @@ Authorization: Bearer {{login.token}}
 Content-Type: application/json
 
 {
-    "screenIds": [8, 9, 10, 11, 12]
+    "screenIds": [1, 1]
 }
+
+
+### reorder screens
+# @ref login
+PATCH {{base}}/device/4/screen/order
+Authorization: Bearer {{login.token}}
+Content-Type: application/json
+
+{
+    "newOrder": [13, 14, 15]
+}
+
+

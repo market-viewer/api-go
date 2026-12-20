@@ -15,3 +15,7 @@ type createScreenResponse struct {
 type deleteScreenRequest struct {
 	ScreenIDs []int64 `json:"screenIds" validate:"required,min=1,unique"`
 }
+
+type reorderScreensRequest struct {
+	NewOrderIDs []int64 `json:"newOrder" validate:"required,unique"`
+}

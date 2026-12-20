@@ -124,7 +124,7 @@ func (s *Service) delete(ctx context.Context, dID, uID int64, ids []int64) error
 			DeviceID: dID, Ids: ids,
 		})
 		if err != nil {
-			fmt.Errorf("delete screens: %w", err)
+			return fmt.Errorf("delete screens: %w", err)
 		}
 		if int64(len(ids)) != rows {
 			return errScreenNotFound
@@ -133,7 +133,43 @@ func (s *Service) delete(ctx context.Context, dID, uID int64, ids []int64) error
 		// adjust the screens position after the deletion
 		err = qtx.CompactScreenPositions(ctx, dID)
 		if err != nil {
-			return fmt.Errorf("compating screen positions: %w", err)
+			return fmt.Errorf("compacting screen positions: %w", err)
+		}
+
+		return nil
+	})
+
+	return err
+}
+
+func (s *Service) reorder(ctx context.Context, dID, uID int64, ids []int64) error {
+	// check that the device belongs to the user
+	if err := s.deviceBelongsToUser(ctx, dID, uID); err != nil {
+		return err
+	}
+
+	// make sure ALL screens are in the list
+	count, err := s.q.CountScreensByDevice(ctx, dID)
+	if err != nil {
+		return fmt.Errorf("get screen count: %w", err)
+	}
+
+	if count != int64(len(ids)) {
+		return apperr.BadRequest("Not all screens provided")
+	}
+
+	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		qtx := s.q.WithTx(tx)
+
+		// reorder all screens for given device
+		rows, err := qtx.ReorderScreens(ctx, db.ReorderScreensParams{
+			DeviceID: dID, Ids: ids,
+		})
+		if err != nil {
+			return fmt.Errorf("reorder screens: %w", err)
+		}
+		if int64(len(ids)) != rows {
+			return errScreenNotFound
 		}
 
 		return nil

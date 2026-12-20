@@ -1,6 +1,8 @@
 # next
 - the create screen needs to check if the user have the requiered api keys (for crypto and stock)
-- device controller + screens
+- reorder screens
+- update single screen (need the api key handling to check if the symbols are correct)
+- create /user routes
 
 # in the future
 - add SSO
