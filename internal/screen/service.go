@@ -25,9 +25,20 @@ const maxScreensPerDevice = 10
 var errScreenCountExceeded = apperr.BadRequest("Maximum screen count")
 var errDeviceNotFound = apperr.NotFound("Device not found")
 var errScreenNotFound = apperr.NotFound("Screen not found")
+var errMissingApiKey = apperr.BadRequest("Missing API key")
 
 func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID int64) (db.Screen, error) {
 	var screen db.Screen
+
+	k, ok := kind.Kinds[t]
+	if !ok {
+		return db.Screen{}, fmt.Errorf("unknown screen type %q", t)
+	}
+
+	// check that the user has the api key required for the screen type
+	if err := s.checkApiKey(ctx, k, uID); err != nil {
+		return db.Screen{}, err
+	}
 
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		qtx := s.q.WithTx(tx)
@@ -67,10 +78,6 @@ func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID in
 		}
 
 		// create the concrete screen
-		k, ok := kind.Kinds[t]
-		if !ok {
-			return fmt.Errorf("invalid screen type: %w", err)
-		}
 		if err := k.Create(ctx, qtx, screen.ID); err != nil {
 			return fmt.Errorf("create %s screen: %w", t, err)
 		}
@@ -185,6 +192,26 @@ func (s *Service) deviceBelongsToUser(ctx context.Context, dID, uID int64) error
 	}
 	if err != nil {
 		return fmt.Errorf("get device: %w", err)
+	}
+
+	return nil
+}
+
+func (s *Service) checkApiKey(ctx context.Context, k kind.Kind, userID int64) error {
+	provider, required := k.RequiredKey()
+	if !required {
+		return nil
+	}
+
+	exists, err := s.q.ExistsApiKeyByUserAndProvider(ctx, db.ExistsApiKeyByUserAndProviderParams{
+		UserID:   userID,
+		Provider: provider,
+	})
+	if err != nil {
+		return fmt.Errorf("check api key: %w", err)
+	}
+	if !exists {
+		return errMissingApiKey
 	}
 
 	return nil

@@ -1,8 +1,3 @@
--- name: GetApiKeysByUser :many
-SELECT * FROM api_keys
-WHERE user_id = $1
-ORDER BY provider;
-
 -- name: GetApiKeyProvidersByUser :many
 SELECT provider FROM api_keys
 WHERE user_id = $1

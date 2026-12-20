@@ -13,6 +13,10 @@ type timerResponse struct {
 	Name string `json:"name"`
 }
 
+func (timerKind) RequiredKey() (db.ApiKeyProvider, bool) {
+	return "", false
+}
+
 func (timerKind) Create(ctx context.Context, q *db.Queries, screenID int64) error {
 	_, err := q.CreateTimerScreen(ctx, screenID)
 	return err

@@ -18,6 +18,10 @@ type clockResponse struct {
 	TimeFormat   db.TimeFormat `json:"timeFormat"`
 }
 
+func (clockKind) RequiredKey() (db.ApiKeyProvider, bool) {
+	return "", false
+}
+
 func (clockKind) Create(ctx context.Context, q *db.Queries, screenID int64) error {
 	_, err := q.CreateClockScreen(ctx, screenID)
 	return err

@@ -19,6 +19,10 @@ type cryptoResponse struct {
 	FetchInterval int32             `json:"fetchInterval"`
 }
 
+func (cryptoKind) RequiredKey() (db.ApiKeyProvider, bool) {
+	return db.ApiKeyProviderCoingecko, true
+}
+
 func (cryptoKind) Create(ctx context.Context, q *db.Queries, screenID int64) error {
 	_, err := q.CreateCryptoScreen(ctx, screenID)
 	return err

@@ -8,6 +8,8 @@ import (
 
 // differentiate between the screen types without having to have massive switches
 type Kind interface {
+	//api key the user needs for this screen, false if it doesn't need any
+	RequiredKey() (db.ApiKeyProvider, bool)
 	//create the concrete screen with default values
 	Create(ctx context.Context, q *db.Queries, screenID int64) error
 	//load the concrete screen and return it as the json response (every type has different fields, so any)

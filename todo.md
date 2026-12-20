@@ -1,5 +1,4 @@
 # next
-- the create screen needs to check if the user have the requiered api keys (for crypto and stock)
 - update single screen (need the api key handling to check if the symbols are correct)
 - create /user routes
 

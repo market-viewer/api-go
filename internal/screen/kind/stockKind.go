@@ -18,6 +18,10 @@ type stockResponse struct {
 	FetchInterval int32             `json:"fetchInterval"`
 }
 
+func (stockKind) RequiredKey() (db.ApiKeyProvider, bool) {
+	return db.ApiKeyProviderTwelveData, true
+}
+
 func (stockKind) Create(ctx context.Context, q *db.Queries, screenID int64) error {
 	_, err := q.CreateStockScreen(ctx, screenID)
 	return err

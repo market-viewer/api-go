@@ -14,6 +14,10 @@ type aiTextResponse struct {
 	FetchIntervalHours int32  `json:"fetchIntervalHours"`
 }
 
+func (aiTextKind) RequiredKey() (db.ApiKeyProvider, bool) {
+	return db.ApiKeyProviderGemini, true
+}
+
 func (aiTextKind) Create(ctx context.Context, q *db.Queries, screenID int64) error {
 	_, err := q.CreateAITextScreen(ctx, screenID)
 	return err

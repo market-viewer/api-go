@@ -93,37 +93,6 @@ func (q *Queries) GetApiKeyProvidersByUser(ctx context.Context, userID int64) ([
 	return items, nil
 }
 
-const getApiKeysByUser = `-- name: GetApiKeysByUser :many
-SELECT id, user_id, provider, value FROM api_keys
-WHERE user_id = $1
-ORDER BY provider
-`
-
-func (q *Queries) GetApiKeysByUser(ctx context.Context, userID int64) ([]ApiKey, error) {
-	rows, err := q.db.Query(ctx, getApiKeysByUser, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []ApiKey{}
-	for rows.Next() {
-		var i ApiKey
-		if err := rows.Scan(
-			&i.ID,
-			&i.UserID,
-			&i.Provider,
-			&i.Value,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const saveApiKey = `-- name: SaveApiKey :exec
 INSERT INTO api_keys (user_id, provider, value)
 VALUES ($1, $2, $3)
