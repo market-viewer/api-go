@@ -20,6 +20,7 @@ import (
 	"github.com/market-viewer/api-go/internal/provider"
 	"github.com/market-viewer/api-go/internal/rest"
 	"github.com/market-viewer/api-go/internal/screen"
+	"github.com/market-viewer/api-go/internal/screen/kind"
 	"github.com/market-viewer/api-go/internal/user"
 )
 
@@ -67,10 +68,12 @@ func main() {
 	twelveData := provider.NewTwelveData(client)
 	gemini := provider.NewGemini(client)
 
+	kinds := kind.New(twelveData, coinGecko)
+
 	// create services
 	authS := auth.NewService(q, pool, cfg.JWT)
 	deviceS := device.NewService(q)
-	screenS := screen.NewService(q, pool)
+	screenS := screen.NewService(q, pool, kinds)
 	userS := user.NewService(q, map[db.ApiKeyProvider]user.KeyValidator{
 		db.ApiKeyProviderCoingecko:  coinGecko,
 		db.ApiKeyProviderTwelveData: twelveData,

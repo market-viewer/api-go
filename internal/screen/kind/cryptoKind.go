@@ -6,7 +6,7 @@ import (
 	"github.com/market-viewer/api-go/internal/db"
 )
 
-type cryptoKind struct{}
+type cryptoKind struct{ coingecko symbolValidator }
 
 type cryptoResponse struct {
 	baseResponse
@@ -41,8 +41,16 @@ func (cryptoKind) Create(ctx context.Context, q *db.Queries, screenID int64) err
 
 func (cryptoKind) NewUpdateRequest() any { return &cryptoUpdateRequest{} }
 
-func (cryptoKind) Update(ctx context.Context, q *db.Queries, screenID int64, req any) error {
+func (c cryptoKind) Update(ctx context.Context, q *db.Queries, screenID int64, req any) error {
+	// TODO: here check if the asset is correct
 	r := req.(*cryptoUpdateRequest)
+	// validate the asset name if it is being updated
+	if r.AssetName != nil {
+		if err := c.coingecko.ValidateSymbol(ctx, *r.AssetName, ""); err != nil {
+			return err
+		}
+	}
+
 	_, err := q.UpdateCryptoScreen(ctx, db.UpdateCryptoScreenParams{
 		ScreenID:             screenID,
 		AssetName:            nullText(r.AssetName),

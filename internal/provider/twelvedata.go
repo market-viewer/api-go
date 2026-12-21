@@ -38,3 +38,7 @@ func (p *TwelveData) ValidateKey(ctx context.Context, key string) error {
 		return fmt.Errorf("twelve data usage: status %d", res.StatusCode)
 	}
 }
+
+func (p *TwelveData) ValidateSymbol(ctx context.Context, symbol, key string) error {
+	return nil
+}

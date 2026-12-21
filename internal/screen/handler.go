@@ -9,7 +9,6 @@ import (
 	"github.com/market-viewer/api-go/internal/apperr"
 	"github.com/market-viewer/api-go/internal/auth"
 	"github.com/market-viewer/api-go/internal/db"
-	"github.com/market-viewer/api-go/internal/screen/kind"
 )
 
 var errInvalidJSON = apperr.BadRequest("Invalid JSON")
@@ -89,7 +88,7 @@ func (h *Handler) update(c *echo.Context) error {
 		return errInvalidJSON
 	}
 
-	k, ok := kind.Kinds[head.ScreenType]
+	k, ok := h.s.kinds[head.ScreenType]
 	if !ok {
 		return apperr.BadRequest("screenType is invalid")
 	}

@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"math/rand"
 	"net/http"
 )
 
@@ -40,3 +41,10 @@ func (p *CoinGecko) ValidateKey(ctx context.Context, key string) error {
 
 // and more simillar things
 // func (p *CoinGecko) GetPrice()
+
+func (p *CoinGecko) ValidateSymbol(ctx context.Context, symbol, key string) error {
+	if rand.Float64() > 0.5 {
+		return fmt.Errorf("Invalid symbol")
+	}
+	return nil
+}

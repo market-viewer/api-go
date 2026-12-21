@@ -32,10 +32,16 @@ func newBaseResponse(s db.Screen) baseResponse {
 	return baseResponse{ID: s.ID, ScreenType: s.Type, Position: s.Position}
 }
 
-var Kinds = map[db.ScreenType]Kind{
-	db.ScreenTypeStock:  stockKind{},
-	db.ScreenTypeCrypto: cryptoKind{},
-	db.ScreenTypeClock:  clockKind{},
-	db.ScreenTypeTimer:  timerKind{},
-	db.ScreenTypeAiText: aiTextKind{},
+type symbolValidator interface {
+	ValidateSymbol(ctx context.Context, symbol, key string) error
+}
+
+func New(twelveData symbolValidator, coingecko symbolValidator) map[db.ScreenType]Kind {
+	return map[db.ScreenType]Kind{
+		db.ScreenTypeStock:  stockKind{twelveData},
+		db.ScreenTypeCrypto: cryptoKind{coingecko},
+		db.ScreenTypeClock:  clockKind{},
+		db.ScreenTypeTimer:  timerKind{},
+		db.ScreenTypeAiText: aiTextKind{},
+	}
 }

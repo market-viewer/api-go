@@ -6,7 +6,7 @@ import (
 	"github.com/market-viewer/api-go/internal/db"
 )
 
-type stockKind struct{}
+type stockKind struct{ twelveData symbolValidator }
 
 type stockResponse struct {
 	baseResponse                    // embedded base screen
@@ -39,7 +39,9 @@ func (stockKind) Create(ctx context.Context, q *db.Queries, screenID int64) erro
 
 func (stockKind) NewUpdateRequest() any { return &stockUpdateRequest{} }
 
-func (stockKind) Update(ctx context.Context, q *db.Queries, screenID int64, req any) error {
+func (s stockKind) Update(ctx context.Context, q *db.Queries, screenID int64, req any) error {
+	// TODO: here check if the asset is correct
+
 	r := req.(*stockUpdateRequest)
 	_, err := q.UpdateStockScreen(ctx, db.UpdateStockScreenParams{
 		ScreenID:             screenID,

@@ -13,11 +13,14 @@ import (
 )
 
 type Service struct {
-	q    *db.Queries
-	pool *pgxpool.Pool
+	q     *db.Queries
+	pool  *pgxpool.Pool
+	kinds map[db.ScreenType]kind.Kind
 }
 
-func NewService(q *db.Queries, pool *pgxpool.Pool) *Service { return &Service{q: q, pool: pool} }
+func NewService(q *db.Queries, pool *pgxpool.Pool, kinds map[db.ScreenType]kind.Kind) *Service {
+	return &Service{q: q, pool: pool, kinds: kinds}
+}
 
 const maxScreensPerDevice = 10
 
@@ -31,7 +34,7 @@ var errScreenTypeMismatch = apperr.BadRequest("screenType does not match the scr
 func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID int64) (db.Screen, error) {
 	var screen db.Screen
 
-	k, ok := kind.Kinds[t]
+	k, ok := s.kinds[t]
 	if !ok {
 		return db.Screen{}, fmt.Errorf("unknown screen type %q", t)
 	}
@@ -91,7 +94,7 @@ func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID in
 
 // partially update the screen settings, returns the updated screen
 func (s *Service) update(ctx context.Context, t db.ScreenType, req any, dID, uID, sID int64) (any, error) {
-	k, ok := kind.Kinds[t]
+	k, ok := s.kinds[t]
 	if !ok {
 		return nil, fmt.Errorf("unknown screen type %q", t)
 	}
@@ -147,7 +150,7 @@ func (s *Service) list(ctx context.Context, dID int64, uID int64) ([]any, error)
 	// load the concrete data for every screen
 	out := make([]any, len(screens))
 	for i, screen := range screens {
-		k, ok := kind.Kinds[screen.Type]
+		k, ok := s.kinds[screen.Type]
 		if !ok {
 			return nil, fmt.Errorf("unknown screen type %q", screen.Type)
 		}

@@ -1,6 +1,6 @@
 # next
-- update single screen (need the api key handling to check if the symbols are correct)
-- create /user routes
+- verify that the symbols when creating crypto and stock screen
+- create hardware endpoints
 
 # in the future
 - add SSO
