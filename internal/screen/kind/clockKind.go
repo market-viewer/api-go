@@ -18,12 +18,32 @@ type clockResponse struct {
 	TimeFormat   db.TimeFormat `json:"timeFormat"`
 }
 
+// all values are pointers so that a missing value can be told apart from a zero value
+type clockUpdateRequest struct {
+	Timezone   *string        `json:"timezone" validate:"omitempty,timezone"`
+	ClockType  *db.ClockType  `json:"clockType" validate:"omitempty,enum"`
+	TimeFormat *db.TimeFormat `json:"timeFormat" validate:"omitempty,enum"`
+}
+
 func (clockKind) RequiredKey() (db.ApiKeyProvider, bool) {
 	return "", false
 }
 
 func (clockKind) Create(ctx context.Context, q *db.Queries, screenID int64) error {
 	_, err := q.CreateClockScreen(ctx, screenID)
+	return err
+}
+
+func (clockKind) NewUpdateRequest() any { return &clockUpdateRequest{} }
+
+func (clockKind) Update(ctx context.Context, q *db.Queries, screenID int64, req any) error {
+	r := req.(*clockUpdateRequest)
+	_, err := q.UpdateClockScreen(ctx, db.UpdateClockScreenParams{
+		ScreenID:   screenID,
+		Timezone:   nullText(r.Timezone),
+		ClockType:  nullClockType(r.ClockType),
+		TimeFormat: nullTimeFormat(r.TimeFormat),
+	})
 	return err
 }
 

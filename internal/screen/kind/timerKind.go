@@ -13,12 +13,28 @@ type timerResponse struct {
 	Name string `json:"name"`
 }
 
+// pointer so that a missing value can be told apart from an empty one
+type timerUpdateRequest struct {
+	Name *string `json:"name" validate:"omitempty,min=1,max=20"`
+}
+
 func (timerKind) RequiredKey() (db.ApiKeyProvider, bool) {
 	return "", false
 }
 
 func (timerKind) Create(ctx context.Context, q *db.Queries, screenID int64) error {
 	_, err := q.CreateTimerScreen(ctx, screenID)
+	return err
+}
+
+func (timerKind) NewUpdateRequest() any { return &timerUpdateRequest{} }
+
+func (timerKind) Update(ctx context.Context, q *db.Queries, screenID int64, req any) error {
+	r := req.(*timerUpdateRequest)
+	_, err := q.UpdateTimerScreen(ctx, db.UpdateTimerScreenParams{
+		ScreenID: screenID,
+		Name:     nullText(r.Name),
+	})
 	return err
 }
 

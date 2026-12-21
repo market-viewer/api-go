@@ -69,15 +69,16 @@ WHERE s.device_id = $1;
 
 -- name: UpdateStockScreen :one
 UPDATE stock_screens
-SET symbol                 = $2,
-    time_frame             = $3,
-    display_graph          = $4,
-    graph_type             = $5,
-    simple_display         = $6,
-    fetch_interval_minutes = $7,
+-- need the COALESCE to be able to change only some parts of the screen on the update
+SET symbol                 = COALESCE(sqlc.narg(symbol), symbol),
+    time_frame             = COALESCE(sqlc.narg(time_frame), time_frame),
+    display_graph          = COALESCE(sqlc.narg(display_graph), display_graph),
+    graph_type             = COALESCE(sqlc.narg(graph_type), graph_type),
+    simple_display         = COALESCE(sqlc.narg(simple_display), simple_display),
+    fetch_interval_minutes = COALESCE(sqlc.narg(fetch_interval_minutes), fetch_interval_minutes),
     name = NULL, currency = NULL, price = NULL, price_change = NULL,
     graph_data = NULL, is_market_open = NULL, last_fetch_time = NULL
-WHERE screen_id = $1
+WHERE screen_id = sqlc.arg(screen_id)
 RETURNING *;
 
 -- name: UpdateStockScreenData :one
@@ -109,16 +110,16 @@ WHERE s.device_id = $1;
 -- reset the price data on screen update 
 -- name: UpdateCryptoScreen :one
 UPDATE crypto_screens
-SET asset_name             = $2,
-    currency               = $3,
-    time_frame             = $4,
-    display_graph          = $5,
-    graph_type             = $6,
-    simple_display         = $7,
-    fetch_interval_minutes = $8,
+SET asset_name             = COALESCE(sqlc.narg(asset_name), asset_name),
+    currency               = COALESCE(sqlc.narg(currency), currency),
+    time_frame             = COALESCE(sqlc.narg(time_frame), time_frame),
+    display_graph          = COALESCE(sqlc.narg(display_graph), display_graph),
+    graph_type             = COALESCE(sqlc.narg(graph_type), graph_type),
+    simple_display         = COALESCE(sqlc.narg(simple_display), simple_display),
+    fetch_interval_minutes = COALESCE(sqlc.narg(fetch_interval_minutes), fetch_interval_minutes),
     price = NULL, price_change = NULL, all_time_high = NULL, all_time_high_change = NULL,
     graph_data = NULL, fetch_time_price = NULL, fetch_time_graph = NULL
-WHERE screen_id = $1
+WHERE screen_id = sqlc.arg(screen_id)
 RETURNING *;
 
 -- name: UpdateCryptoScreenPrice :one
@@ -153,10 +154,10 @@ WHERE s.device_id = $1;
 
 -- name: UpdateClockScreen :one
 UPDATE clock_screens
-SET timezone    = $2,
-    clock_type  = $3,
-    time_format = $4
-WHERE screen_id = $1
+SET timezone    = COALESCE(sqlc.narg(timezone), timezone),
+    clock_type  = COALESCE(sqlc.narg(clock_type), clock_type),
+    time_format = COALESCE(sqlc.narg(time_format), time_format)
+WHERE screen_id = sqlc.arg(screen_id)
 RETURNING *;
 
 -- name: CreateTimerScreen :one
@@ -174,8 +175,8 @@ WHERE s.device_id = $1;
 
 -- name: UpdateTimerScreen :one
 UPDATE timer_screens
-SET name = $2
-WHERE screen_id = $1
+SET name = COALESCE(sqlc.narg(name), name)
+WHERE screen_id = sqlc.arg(screen_id)
 RETURNING *;
 
 
@@ -194,10 +195,10 @@ WHERE s.device_id = $1;
 
 -- name: UpdateAITextScreen :one
 UPDATE ai_text_screens
-SET prompt               = $2,
-    fetch_interval_hours = $3,
+SET prompt               = COALESCE(sqlc.narg(prompt), prompt),
+    fetch_interval_hours = COALESCE(sqlc.narg(fetch_interval_hours), fetch_interval_hours),
     last_fetch_time      = NULL
-WHERE screen_id = $1
+WHERE screen_id = sqlc.arg(screen_id)
 RETURNING *;
 
 -- name: UpdateAITextScreenData :one

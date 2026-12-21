@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/market-viewer/api-go/internal/apperr"
+	"github.com/market-viewer/api-go/internal/timezone"
 )
 
 type requestValidator struct{ v *validator.Validate }
@@ -34,6 +35,12 @@ func newRequestValidator() *requestValidator {
 	v.RegisterAlias("username", fmt.Sprintf("required,min=%d,max=%d", usernameMin, usernameMax))
 	v.RegisterAlias("password", fmt.Sprintf("required,min=%d,max=%d", passwordMin, passwordMax))
 	v.RegisterAlias("devicename", fmt.Sprintf("required,min=%d,max=%d", deviceNameMin, deviceNameMax))
+
+	// validate timezone - only those loaded from the json are valid
+	v.RegisterValidation("timezone", func(fl validator.FieldLevel) bool {
+		_, ok := timezone.Code(fl.Field().String())
+		return ok
+	})
 
 	//validate enums
 	v.RegisterValidation("enum", func(fl validator.FieldLevel) bool {

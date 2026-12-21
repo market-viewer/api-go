@@ -591,21 +591,21 @@ func (q *Queries) ReorderScreens(ctx context.Context, arg ReorderScreensParams) 
 
 const updateAITextScreen = `-- name: UpdateAITextScreen :one
 UPDATE ai_text_screens
-SET prompt               = $2,
-    fetch_interval_hours = $3,
+SET prompt               = COALESCE($1, prompt),
+    fetch_interval_hours = COALESCE($2, fetch_interval_hours),
     last_fetch_time      = NULL
-WHERE screen_id = $1
+WHERE screen_id = $3
 RETURNING screen_id, prompt, display_text, fetch_interval_hours, last_fetch_time
 `
 
 type UpdateAITextScreenParams struct {
+	Prompt             pgtype.Text
+	FetchIntervalHours pgtype.Int4
 	ScreenID           int64
-	Prompt             string
-	FetchIntervalHours int32
 }
 
 func (q *Queries) UpdateAITextScreen(ctx context.Context, arg UpdateAITextScreenParams) (AiTextScreen, error) {
-	row := q.db.QueryRow(ctx, updateAITextScreen, arg.ScreenID, arg.Prompt, arg.FetchIntervalHours)
+	row := q.db.QueryRow(ctx, updateAITextScreen, arg.Prompt, arg.FetchIntervalHours, arg.ScreenID)
 	var i AiTextScreen
 	err := row.Scan(
 		&i.ScreenID,
@@ -645,26 +645,26 @@ func (q *Queries) UpdateAITextScreenData(ctx context.Context, arg UpdateAITextSc
 
 const updateClockScreen = `-- name: UpdateClockScreen :one
 UPDATE clock_screens
-SET timezone    = $2,
-    clock_type  = $3,
-    time_format = $4
-WHERE screen_id = $1
+SET timezone    = COALESCE($1, timezone),
+    clock_type  = COALESCE($2, clock_type),
+    time_format = COALESCE($3, time_format)
+WHERE screen_id = $4
 RETURNING screen_id, timezone, clock_type, time_format
 `
 
 type UpdateClockScreenParams struct {
+	Timezone   pgtype.Text
+	ClockType  NullClockType
+	TimeFormat NullTimeFormat
 	ScreenID   int64
-	Timezone   string
-	ClockType  ClockType
-	TimeFormat TimeFormat
 }
 
 func (q *Queries) UpdateClockScreen(ctx context.Context, arg UpdateClockScreenParams) (ClockScreen, error) {
 	row := q.db.QueryRow(ctx, updateClockScreen,
-		arg.ScreenID,
 		arg.Timezone,
 		arg.ClockType,
 		arg.TimeFormat,
+		arg.ScreenID,
 	)
 	var i ClockScreen
 	err := row.Scan(
@@ -678,34 +678,33 @@ func (q *Queries) UpdateClockScreen(ctx context.Context, arg UpdateClockScreenPa
 
 const updateCryptoScreen = `-- name: UpdateCryptoScreen :one
 UPDATE crypto_screens
-SET asset_name             = $2,
-    currency               = $3,
-    time_frame             = $4,
-    display_graph          = $5,
-    graph_type             = $6,
-    simple_display         = $7,
-    fetch_interval_minutes = $8,
+SET asset_name             = COALESCE($1, asset_name),
+    currency               = COALESCE($2, currency),
+    time_frame             = COALESCE($3, time_frame),
+    display_graph          = COALESCE($4, display_graph),
+    graph_type             = COALESCE($5, graph_type),
+    simple_display         = COALESCE($6, simple_display),
+    fetch_interval_minutes = COALESCE($7, fetch_interval_minutes),
     price = NULL, price_change = NULL, all_time_high = NULL, all_time_high_change = NULL,
     graph_data = NULL, fetch_time_price = NULL, fetch_time_graph = NULL
-WHERE screen_id = $1
+WHERE screen_id = $8
 RETURNING screen_id, asset_name, currency, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes, price, price_change, all_time_high, all_time_high_change, graph_data, fetch_time_price, fetch_time_graph
 `
 
 type UpdateCryptoScreenParams struct {
+	AssetName            pgtype.Text
+	Currency             pgtype.Text
+	TimeFrame            NullAssetTimeFrame
+	DisplayGraph         pgtype.Bool
+	GraphType            NullGraphType
+	SimpleDisplay        pgtype.Bool
+	FetchIntervalMinutes pgtype.Int4
 	ScreenID             int64
-	AssetName            string
-	Currency             string
-	TimeFrame            AssetTimeFrame
-	DisplayGraph         bool
-	GraphType            GraphType
-	SimpleDisplay        bool
-	FetchIntervalMinutes int32
 }
 
 // reset the price data on screen update
 func (q *Queries) UpdateCryptoScreen(ctx context.Context, arg UpdateCryptoScreenParams) (CryptoScreen, error) {
 	row := q.db.QueryRow(ctx, updateCryptoScreen,
-		arg.ScreenID,
 		arg.AssetName,
 		arg.Currency,
 		arg.TimeFrame,
@@ -713,6 +712,7 @@ func (q *Queries) UpdateCryptoScreen(ctx context.Context, arg UpdateCryptoScreen
 		arg.GraphType,
 		arg.SimpleDisplay,
 		arg.FetchIntervalMinutes,
+		arg.ScreenID,
 	)
 	var i CryptoScreen
 	err := row.Scan(
@@ -821,37 +821,38 @@ func (q *Queries) UpdateCryptoScreenPrice(ctx context.Context, arg UpdateCryptoS
 
 const updateStockScreen = `-- name: UpdateStockScreen :one
 UPDATE stock_screens
-SET symbol                 = $2,
-    time_frame             = $3,
-    display_graph          = $4,
-    graph_type             = $5,
-    simple_display         = $6,
-    fetch_interval_minutes = $7,
+SET symbol                 = COALESCE($1, symbol),
+    time_frame             = COALESCE($2, time_frame),
+    display_graph          = COALESCE($3, display_graph),
+    graph_type             = COALESCE($4, graph_type),
+    simple_display         = COALESCE($5, simple_display),
+    fetch_interval_minutes = COALESCE($6, fetch_interval_minutes),
     name = NULL, currency = NULL, price = NULL, price_change = NULL,
     graph_data = NULL, is_market_open = NULL, last_fetch_time = NULL
-WHERE screen_id = $1
+WHERE screen_id = $7
 RETURNING screen_id, symbol, time_frame, display_graph, graph_type, simple_display, fetch_interval_minutes, name, currency, price, price_change, graph_data, is_market_open, last_fetch_time
 `
 
 type UpdateStockScreenParams struct {
+	Symbol               pgtype.Text
+	TimeFrame            NullAssetTimeFrame
+	DisplayGraph         pgtype.Bool
+	GraphType            NullGraphType
+	SimpleDisplay        pgtype.Bool
+	FetchIntervalMinutes pgtype.Int4
 	ScreenID             int64
-	Symbol               string
-	TimeFrame            AssetTimeFrame
-	DisplayGraph         bool
-	GraphType            GraphType
-	SimpleDisplay        bool
-	FetchIntervalMinutes int32
 }
 
+// need the COALESCE to be able to change only some parts of the screen on the update
 func (q *Queries) UpdateStockScreen(ctx context.Context, arg UpdateStockScreenParams) (StockScreen, error) {
 	row := q.db.QueryRow(ctx, updateStockScreen,
-		arg.ScreenID,
 		arg.Symbol,
 		arg.TimeFrame,
 		arg.DisplayGraph,
 		arg.GraphType,
 		arg.SimpleDisplay,
 		arg.FetchIntervalMinutes,
+		arg.ScreenID,
 	)
 	var i StockScreen
 	err := row.Scan(
@@ -928,18 +929,18 @@ func (q *Queries) UpdateStockScreenData(ctx context.Context, arg UpdateStockScre
 
 const updateTimerScreen = `-- name: UpdateTimerScreen :one
 UPDATE timer_screens
-SET name = $2
-WHERE screen_id = $1
+SET name = COALESCE($1, name)
+WHERE screen_id = $2
 RETURNING screen_id, name
 `
 
 type UpdateTimerScreenParams struct {
+	Name     pgtype.Text
 	ScreenID int64
-	Name     string
 }
 
 func (q *Queries) UpdateTimerScreen(ctx context.Context, arg UpdateTimerScreenParams) (TimerScreen, error) {
-	row := q.db.QueryRow(ctx, updateTimerScreen, arg.ScreenID, arg.Name)
+	row := q.db.QueryRow(ctx, updateTimerScreen, arg.Name, arg.ScreenID)
 	var i TimerScreen
 	err := row.Scan(&i.ScreenID, &i.Name)
 	return i, err

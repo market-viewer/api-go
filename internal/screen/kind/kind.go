@@ -14,6 +14,11 @@ type Kind interface {
 	Create(ctx context.Context, q *db.Queries, screenID int64) error
 	//load the concrete screen and return it as the json response (every type has different fields, so any)
 	Get(ctx context.Context, q *db.Queries, s db.Screen) (any, error)
+
+	// create empty struct for a specific kind to bind the values into in the update
+	NewUpdateRequest() any
+	// replace the screen settings with the updates values
+	Update(ctx context.Context, q *db.Queries, screenID int64, req any) error
 }
 
 // fields that every screen response has, embed it in the concrete response

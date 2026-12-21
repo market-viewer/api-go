@@ -12,6 +12,17 @@ Authorization: Bearer {{login.token}}
     "screenType": "clock"
 }
 
+### update screen
+# @ref login
+PATCH {{base}}/device/4/screen/15
+Content-Type: application/json
+Authorization: Bearer {{login.token}}
+
+{
+    "screenType": "clock",
+    "timezone": "Europe/Madrid"
+}
+
 
 ### list screens
 # @ref login
@@ -41,3 +52,14 @@ Content-Type: application/json
 }
 
 
+### update screen (only the sent fields change, screenType must match the screen)
+# @ref login
+PATCH {{base}}/device/4/screen/13
+Authorization: Bearer {{login.token}}
+Content-Type: application/json
+
+{
+    "screenType": "stock",
+    "symbol": "MSFT",
+    "fetchInterval": 15
+}

@@ -26,6 +26,7 @@ var errScreenCountExceeded = apperr.BadRequest("Maximum screen count")
 var errDeviceNotFound = apperr.NotFound("Device not found")
 var errScreenNotFound = apperr.NotFound("Screen not found")
 var errMissingApiKey = apperr.BadRequest("Missing API key")
+var errScreenTypeMismatch = apperr.BadRequest("screenType does not match the screen")
 
 func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID int64) (db.Screen, error) {
 	var screen db.Screen
@@ -86,6 +87,49 @@ func (s *Service) create(ctx context.Context, t db.ScreenType, dID int64, uID in
 	})
 
 	return screen, err
+}
+
+// partially update the screen settings, returns the updated screen
+func (s *Service) update(ctx context.Context, t db.ScreenType, req any, dID, uID, sID int64) (any, error) {
+	k, ok := kind.Kinds[t]
+	if !ok {
+		return nil, fmt.Errorf("unknown screen type %q", t)
+	}
+
+	// check that the device belongs to the user
+	if err := s.deviceBelongsToUser(ctx, dID, uID); err != nil {
+		return nil, err
+	}
+
+	// check that the screen belongs to the device
+	screen, err := s.q.GetScreenByIdAndDeviceId(ctx, db.GetScreenByIdAndDeviceIdParams{ID: sID, DeviceID: dID})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, errScreenNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get screen: %w", err)
+	}
+
+	// the type of the screen can't change
+	if screen.Type != t {
+		return nil, errScreenTypeMismatch
+	}
+
+	if err := s.checkApiKey(ctx, k, uID); err != nil {
+		return nil, err
+	}
+
+	// a single query, so no transaction needed
+	if err := k.Update(ctx, s.q, sID, req); err != nil {
+		return nil, fmt.Errorf("update %s screen: %w", t, err)
+	}
+
+	updated, err := k.Get(ctx, s.q, screen)
+	if err != nil {
+		return nil, fmt.Errorf("get %s screen: %w", t, err)
+	}
+
+	return updated, nil
 }
 
 func (s *Service) list(ctx context.Context, dID int64, uID int64) ([]any, error) {
